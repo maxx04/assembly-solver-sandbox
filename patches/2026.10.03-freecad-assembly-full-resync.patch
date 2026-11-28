@@ -1,6 +1,6 @@
 diff --git a/src/Mod/Assembly/App/AssemblyIdentityGraph.cpp b/src/Mod/Assembly/App/AssemblyIdentityGraph.cpp
 new file mode 100644
-index 00000000000..075acfc3c04
+index 0000000000..075acfc3c0
 --- /dev/null
 +++ b/src/Mod/Assembly/App/AssemblyIdentityGraph.cpp
 @@ -0,0 +1,2204 @@
@@ -2210,7 +2210,7 @@ index 00000000000..075acfc3c04
 +}  // namespace Assembly
 diff --git a/src/Mod/Assembly/App/AssemblyIdentityGraph.h b/src/Mod/Assembly/App/AssemblyIdentityGraph.h
 new file mode 100644
-index 00000000000..c44380d9475
+index 0000000000..c44380d947
 --- /dev/null
 +++ b/src/Mod/Assembly/App/AssemblyIdentityGraph.h
 @@ -0,0 +1,298 @@
@@ -2513,7 +2513,7 @@ index 00000000000..c44380d9475
 +
 +}  // namespace Assembly
 diff --git a/src/Mod/Assembly/App/AssemblyLink.cpp b/src/Mod/Assembly/App/AssemblyLink.cpp
-index 3bd0aea7739..bbebe555a2e 100644
+index 3bd0aea773..bbebe555a2 100644
 --- a/src/Mod/Assembly/App/AssemblyLink.cpp
 +++ b/src/Mod/Assembly/App/AssemblyLink.cpp
 @@ -19,6 +19,7 @@
@@ -3256,7 +3256,7 @@ index 3bd0aea7739..bbebe555a2e 100644
  {
      // Make sure there is no joint group
 diff --git a/src/Mod/Assembly/App/AssemblyLink.h b/src/Mod/Assembly/App/AssemblyLink.h
-index a76ee39e5ce..0d16bbaed4c 100644
+index a76ee39e5c..0d16bbaed4 100644
 --- a/src/Mod/Assembly/App/AssemblyLink.h
 +++ b/src/Mod/Assembly/App/AssemblyLink.h
 @@ -72,12 +72,12 @@ public:
@@ -3333,7 +3333,7 @@ index a76ee39e5ce..0d16bbaed4c 100644
  
  
 diff --git a/src/Mod/Assembly/App/AssemblyLinkPyImp.cpp b/src/Mod/Assembly/App/AssemblyLinkPyImp.cpp
-index 3357ebb29ba..2d4fb182b87 100644
+index 3357ebb29b..2d4fb182b8 100644
 --- a/src/Mod/Assembly/App/AssemblyLinkPyImp.cpp
 +++ b/src/Mod/Assembly/App/AssemblyLinkPyImp.cpp
 @@ -20,6 +20,8 @@
@@ -3370,7 +3370,7 @@ index 3357ebb29ba..2d4fb182b87 100644
  
      return ret;
 diff --git a/src/Mod/Assembly/App/AssemblyObject.cpp b/src/Mod/Assembly/App/AssemblyObject.cpp
-index 28fc35f9cd4..c724f0582a1 100644
+index 28fc35f9cd..c724f0582a 100644
 --- a/src/Mod/Assembly/App/AssemblyObject.cpp
 +++ b/src/Mod/Assembly/App/AssemblyObject.cpp
 @@ -22,6 +22,10 @@
@@ -8757,7 +8757,7 @@ index 28fc35f9cd4..c724f0582a1 100644
  }
  
 diff --git a/src/Mod/Assembly/App/AssemblyObject.h b/src/Mod/Assembly/App/AssemblyObject.h
-index 158468ce9af..1f65ca64c2b 100644
+index 158468ce9a..1f65ca64c2 100644
 --- a/src/Mod/Assembly/App/AssemblyObject.h
 +++ b/src/Mod/Assembly/App/AssemblyObject.h
 @@ -23,7 +23,10 @@
@@ -9490,7 +9490,7 @@ index 158468ce9af..1f65ca64c2b 100644
      std::vector<std::string> lastPartialRedundantJoints;
      std::vector<std::string> lastMalformedJoints;
 diff --git a/src/Mod/Assembly/App/AssemblyObject.pyi b/src/Mod/Assembly/App/AssemblyObject.pyi
-index 4bd24aa278f..13d259bc085 100644
+index 4bd24aa278..13d259bc08 100644
 --- a/src/Mod/Assembly/App/AssemblyObject.pyi
 +++ b/src/Mod/Assembly/App/AssemblyObject.pyi
 @@ -102,12 +102,44 @@ class AssemblyObject(Part):
@@ -9691,7 +9691,7 @@ index 4bd24aa278f..13d259bc085 100644
      Joints: Final[list]
      """A list of all joints this assembly has."""
 diff --git a/src/Mod/Assembly/App/AssemblyObjectPyImp.cpp b/src/Mod/Assembly/App/AssemblyObjectPyImp.cpp
-index a93a1d68e50..15f4e2c9c5c 100644
+index a93a1d68e5..15f4e2c9c5 100644
 --- a/src/Mod/Assembly/App/AssemblyObjectPyImp.cpp
 +++ b/src/Mod/Assembly/App/AssemblyObjectPyImp.cpp
 @@ -141,15 +141,36 @@ PyObject* AssemblyObjectPy::clearUndo(PyObject* args) const
@@ -10003,7 +10003,7 @@ index a93a1d68e50..15f4e2c9c5c 100644
 +    Py_Return;
 +}
 diff --git a/src/Mod/Assembly/App/AssemblyUtils.cpp b/src/Mod/Assembly/App/AssemblyUtils.cpp
-index 3e617ba6959..8e718834cb9 100644
+index 3e617ba695..8e718834cb 100644
 --- a/src/Mod/Assembly/App/AssemblyUtils.cpp
 +++ b/src/Mod/Assembly/App/AssemblyUtils.cpp
 @@ -21,6 +21,17 @@
@@ -10891,7 +10891,7 @@ index 3e617ba6959..8e718834cb9 100644
  
      if (isAngle) {
 diff --git a/src/Mod/Assembly/App/AssemblyUtils.h b/src/Mod/Assembly/App/AssemblyUtils.h
-index 33a44203cb0..752b69159e0 100644
+index 33a44203cb..752b69159e 100644
 --- a/src/Mod/Assembly/App/AssemblyUtils.h
 +++ b/src/Mod/Assembly/App/AssemblyUtils.h
 @@ -22,6 +22,8 @@
@@ -11098,7 +11098,7 @@ index 33a44203cb0..752b69159e0 100644
  
  }  // namespace Assembly
 diff --git a/src/Mod/Assembly/App/CMakeLists.txt b/src/Mod/Assembly/App/CMakeLists.txt
-index 3d3ad145c05..af6916317b9 100644
+index 3d3ad145c0..af6916317b 100644
 --- a/src/Mod/Assembly/App/CMakeLists.txt
 +++ b/src/Mod/Assembly/App/CMakeLists.txt
 @@ -53,6 +53,8 @@ SET(Assembly_SRCS
@@ -11112,7 +11112,7 @@ index 3d3ad145c05..af6916317b9 100644
      Groups.cpp
 diff --git a/src/Mod/Assembly/AssemblySandboxSaveCheck.py b/src/Mod/Assembly/AssemblySandboxSaveCheck.py
 new file mode 100644
-index 00000000000..bb838116233
+index 0000000000..bb83811623
 --- /dev/null
 +++ b/src/Mod/Assembly/AssemblySandboxSaveCheck.py
 @@ -0,0 +1,128 @@
@@ -11245,7 +11245,7 @@ index 00000000000..bb838116233
 +        _observer = SandboxSaveCheck()
 +        App.addDocumentObserver(_observer)
 diff --git a/src/Mod/Assembly/CMakeLists.txt b/src/Mod/Assembly/CMakeLists.txt
-index e9d3c4643f6..324262ef73a 100644
+index 7292c543ff..063a6667d1 100644
 --- a/src/Mod/Assembly/CMakeLists.txt
 +++ b/src/Mod/Assembly/CMakeLists.txt
 @@ -32,12 +32,18 @@ set(Assembly_Scripts
@@ -11257,7 +11257,7 @@ index e9d3c4643f6..324262ef73a 100644
 +    SandboxCompat.py
 +    SandboxCompatWorker.py
 +    SandboxAssemblyMarker.py
-     TestAssemblyWorkbench.py
+     TestAssemblyApp.py
      JointObject.py
      Preferences.py
      AssemblyImport.py
@@ -11268,7 +11268,7 @@ index e9d3c4643f6..324262ef73a 100644
  
  if(BUILD_GUI)
 diff --git a/src/Mod/Assembly/CommandCreateJoint.py b/src/Mod/Assembly/CommandCreateJoint.py
-index 3803a1e4124..447abf165ba 100644
+index 3803a1e412..447abf165b 100644
 --- a/src/Mod/Assembly/CommandCreateJoint.py
 +++ b/src/Mod/Assembly/CommandCreateJoint.py
 @@ -377,6 +377,32 @@ class CommandCreateJointBelt:
@@ -11311,7 +11311,7 @@ index 3803a1e4124..447abf165ba 100644
 +    Gui.addCommand("Assembly_CreateJointTangent", CommandCreateJointTangent())
      Gui.addCommand("Assembly_CreateJointRigidGroup", CommandCreateJointRigidGroup())
 diff --git a/src/Mod/Assembly/CommandCreateSimulation.py b/src/Mod/Assembly/CommandCreateSimulation.py
-index 8952cbc4c23..b4644f843e4 100644
+index 8952cbc4c2..b4644f843e 100644
 --- a/src/Mod/Assembly/CommandCreateSimulation.py
 +++ b/src/Mod/Assembly/CommandCreateSimulation.py
 @@ -420,13 +420,18 @@ class ViewProviderMotion:
@@ -11441,7 +11441,7 @@ index 8952cbc4c23..b4644f843e4 100644
      # Taskbox keyboard event handler
      def eventFilter(self, watched, event):
 diff --git a/src/Mod/Assembly/CommandCreateView.py b/src/Mod/Assembly/CommandCreateView.py
-index ad85b18dcca..159a62c6a31 100644
+index ad85b18dcc..159a62c6a3 100644
 --- a/src/Mod/Assembly/CommandCreateView.py
 +++ b/src/Mod/Assembly/CommandCreateView.py
 @@ -1351,8 +1351,8 @@ class TaskAssemblyCreateView(QtCore.QObject):
@@ -11456,7 +11456,7 @@ index ad85b18dcca..159a62c6a31 100644
          self.blockDraggerMove = True
          self.assembly.ViewObject.DraggerPlacement = plc
 diff --git a/src/Mod/Assembly/CommandInsertLink.py b/src/Mod/Assembly/CommandInsertLink.py
-index 5f5dd43ed0d..eecfef9971e 100644
+index 5f5dd43ed0..eecfef9971 100644
 --- a/src/Mod/Assembly/CommandInsertLink.py
 +++ b/src/Mod/Assembly/CommandInsertLink.py
 @@ -681,8 +681,12 @@ class TaskAssemblyInsertLink(QtCore.QObject):
@@ -11476,7 +11476,7 @@ index 5f5dd43ed0d..eecfef9971e 100644
              translation = 10
 diff --git a/src/Mod/Assembly/CommandSandboxCompat.py b/src/Mod/Assembly/CommandSandboxCompat.py
 new file mode 100644
-index 00000000000..4c386875669
+index 0000000000..4c38687566
 --- /dev/null
 +++ b/src/Mod/Assembly/CommandSandboxCompat.py
 @@ -0,0 +1,245 @@
@@ -11727,7 +11727,7 @@ index 00000000000..4c386875669
 +    Gui.addCommand("Assembly_SandboxNormalize", CommandSandboxNormalize())
 diff --git a/src/Mod/Assembly/CommandShowIdentityGraph.py b/src/Mod/Assembly/CommandShowIdentityGraph.py
 new file mode 100644
-index 00000000000..e5d30ab6424
+index 0000000000..e5d30ab642
 --- /dev/null
 +++ b/src/Mod/Assembly/CommandShowIdentityGraph.py
 @@ -0,0 +1,114 @@
@@ -11846,7 +11846,7 @@ index 00000000000..e5d30ab6424
 +if App.GuiUp:
 +    Gui.addCommand("Assembly_ShowIdentityGraph", CommandShowIdentityGraph())
 diff --git a/src/Mod/Assembly/CommandSolveAssembly.py b/src/Mod/Assembly/CommandSolveAssembly.py
-index 1ed96f8c9c6..139277019fd 100644
+index 1ed96f8c9c..139277019f 100644
 --- a/src/Mod/Assembly/CommandSolveAssembly.py
 +++ b/src/Mod/Assembly/CommandSolveAssembly.py
 @@ -61,6 +61,17 @@ class CommandSolveAssembly:
@@ -11868,7 +11868,7 @@ index 1ed96f8c9c6..139277019fd 100644
          Gui.ActiveDocument.commitCommand()
  
 diff --git a/src/Mod/Assembly/Gui/CMakeLists.txt b/src/Mod/Assembly/Gui/CMakeLists.txt
-index 85cc4aa2aae..410393f9fd1 100644
+index 85cc4aa2aa..410393f9fd 100644
 --- a/src/Mod/Assembly/Gui/CMakeLists.txt
 +++ b/src/Mod/Assembly/Gui/CMakeLists.txt
 @@ -95,7 +95,7 @@ endif(WIN32)
@@ -11881,7 +11881,7 @@ index 85cc4aa2aae..410393f9fd1 100644
  
  fc_copy_sources(AssemblyGui "${CMAKE_BINARY_DIR}/${CMAKE_INSTALL_DATADIR}/Mod/Assembly" ${AssemblyGuiIcon_SVG})
 diff --git a/src/Mod/Assembly/Gui/Commands.cpp b/src/Mod/Assembly/Gui/Commands.cpp
-index 1c2491e68fb..62b6da364d0 100644
+index 1c2491e68f..62b6da364d 100644
 --- a/src/Mod/Assembly/Gui/Commands.cpp
 +++ b/src/Mod/Assembly/Gui/Commands.cpp
 @@ -69,6 +69,22 @@ void selectObjects(const std::vector<App::DocumentObject*>& objectsToSelect)
@@ -11945,7 +11945,7 @@ index 1c2491e68fb..62b6da364d0 100644
  
      selectObjects(jointsToSelect);
 diff --git a/src/Mod/Assembly/Gui/Resources/Assembly.qrc b/src/Mod/Assembly/Gui/Resources/Assembly.qrc
-index 9381256f562..bbff0d43012 100644
+index 9381256f56..bbff0d4301 100644
 --- a/src/Mod/Assembly/Gui/Resources/Assembly.qrc
 +++ b/src/Mod/Assembly/Gui/Resources/Assembly.qrc
 @@ -8,6 +8,7 @@
@@ -11958,7 +11958,7 @@ index 9381256f562..bbff0d43012 100644
          <file>icons/Assembly_CreateJointCylindrical.svg</file>
 diff --git a/src/Mod/Assembly/Gui/Resources/icons/Assembly_ShowIdentityGraph.svg b/src/Mod/Assembly/Gui/Resources/icons/Assembly_ShowIdentityGraph.svg
 new file mode 100644
-index 00000000000..5149eeefb47
+index 0000000000..5149eeefb4
 --- /dev/null
 +++ b/src/Mod/Assembly/Gui/Resources/icons/Assembly_ShowIdentityGraph.svg
 @@ -0,0 +1,21 @@
@@ -11984,7 +11984,7 @@ index 00000000000..5149eeefb47
 +  <circle cx="49" cy="45" r="12.5" fill="none" stroke="#0b1521" stroke-width="1.5" />
 +</svg>
 diff --git a/src/Mod/Assembly/Gui/Resources/preferences/Assembly.ui b/src/Mod/Assembly/Gui/Resources/preferences/Assembly.ui
-index 10ebe705fe6..22633cc4dfb 100644
+index 10ebe705fe..22633cc4df 100644
 --- a/src/Mod/Assembly/Gui/Resources/preferences/Assembly.ui
 +++ b/src/Mod/Assembly/Gui/Resources/preferences/Assembly.ui
 @@ -84,6 +84,58 @@ The files are named "runPreDrag.asmt" and "dragging.log" and are located in the
@@ -12047,7 +12047,7 @@ index 10ebe705fe6..22633cc4dfb 100644
       <property name="orientation">
        <enum>Qt::Vertical</enum>
 diff --git a/src/Mod/Assembly/Gui/ViewProviderAssembly.cpp b/src/Mod/Assembly/Gui/ViewProviderAssembly.cpp
-index 6423a19673b..74bf26d421f 100644
+index 6423a19673..74bf26d421 100644
 --- a/src/Mod/Assembly/Gui/ViewProviderAssembly.cpp
 +++ b/src/Mod/Assembly/Gui/ViewProviderAssembly.cpp
 @@ -51,6 +51,7 @@
@@ -12802,7 +12802,7 @@ index 6423a19673b..74bf26d421f 100644
      }
  }
 diff --git a/src/Mod/Assembly/Gui/ViewProviderAssemblyLink.cpp b/src/Mod/Assembly/Gui/ViewProviderAssemblyLink.cpp
-index 1187af55092..b6f27667aed 100644
+index 1187af5509..b6f27667ae 100644
 --- a/src/Mod/Assembly/Gui/ViewProviderAssemblyLink.cpp
 +++ b/src/Mod/Assembly/Gui/ViewProviderAssemblyLink.cpp
 @@ -41,6 +41,8 @@
@@ -12865,7 +12865,7 @@ index 1187af55092..b6f27667aed 100644
 +    return children;
 +}
 diff --git a/src/Mod/Assembly/Gui/ViewProviderAssemblyLink.h b/src/Mod/Assembly/Gui/ViewProviderAssemblyLink.h
-index d0264e62874..df8c1921229 100644
+index d0264e6287..df8c192122 100644
 --- a/src/Mod/Assembly/Gui/ViewProviderAssemblyLink.h
 +++ b/src/Mod/Assembly/Gui/ViewProviderAssemblyLink.h
 @@ -71,6 +71,16 @@ public:
@@ -12886,10 +12886,10 @@ index d0264e62874..df8c1921229 100644
  
  }  // namespace AssemblyGui
 diff --git a/src/Mod/Assembly/Init.py b/src/Mod/Assembly/Init.py
-index de243f4966d..132b2dac81b 100644
+index 1279090598..c9fa9a9689 100644
 --- a/src/Mod/Assembly/Init.py
 +++ b/src/Mod/Assembly/Init.py
-@@ -33,3 +33,10 @@ FreeCAD.__unit_test__ += ["TestAssemblyWorkbench"]
+@@ -33,3 +33,10 @@ FreeCAD.__unit_test__ += ["TestAssemblyApp"]
  # The correct format for assembly interoperability is a research topic. ASMT is a placeholder.
  FreeCAD.addImportType("Assembly Format (*.asmt *.ASMT)", "AssemblyImport")
  # FreeCAD.addExportType()
@@ -12901,7 +12901,7 @@ index de243f4966d..132b2dac81b 100644
 +AssemblySandboxSaveCheck.install()
 +
 diff --git a/src/Mod/Assembly/InitGui.py b/src/Mod/Assembly/InitGui.py
-index 850bfd8cda9..9d5fae09dad 100644
+index 19ca0b502c..9e0c946f97 100644
 --- a/src/Mod/Assembly/InitGui.py
 +++ b/src/Mod/Assembly/InitGui.py
 @@ -58,6 +58,12 @@ class AssemblyWorkbench(Workbench):
@@ -12965,7 +12965,7 @@ index 850bfd8cda9..9d5fae09dad 100644
                  self.title = translate("Assembly", "Constraints")
  
 diff --git a/src/Mod/Assembly/JointObject.py b/src/Mod/Assembly/JointObject.py
-index 75e694172b9..4f578b4da3d 100644
+index 75e694172b..4f578b4da3 100644
 --- a/src/Mod/Assembly/JointObject.py
 +++ b/src/Mod/Assembly/JointObject.py
 @@ -58,6 +58,7 @@ TranslatedJointTypes = [
@@ -13773,7 +13773,7 @@ index 75e694172b9..4f578b4da3d 100644
          self.refs.clear()
          self.updateJoint()
 diff --git a/src/Mod/Assembly/Preferences.py b/src/Mod/Assembly/Preferences.py
-index 708a8e3fc37..e4db29e2cc0 100644
+index 708a8e3fc3..e4db29e2cc 100644
 --- a/src/Mod/Assembly/Preferences.py
 +++ b/src/Mod/Assembly/Preferences.py
 @@ -38,6 +38,10 @@ class PreferencesPage:
@@ -13795,7 +13795,7 @@ index 708a8e3fc37..e4db29e2cc0 100644
 +        self.form.redundancyToleranceAngle.setValue(pref.GetFloat("RedundancyToleranceAngle", 0.01))
 diff --git a/src/Mod/Assembly/SandboxAssemblyMarker.py b/src/Mod/Assembly/SandboxAssemblyMarker.py
 new file mode 100644
-index 00000000000..a4eaf478819
+index 0000000000..a4eaf47881
 --- /dev/null
 +++ b/src/Mod/Assembly/SandboxAssemblyMarker.py
 @@ -0,0 +1,144 @@
@@ -13945,7 +13945,7 @@ index 00000000000..a4eaf478819
 +        setTreeVisible(getattr(obj, "ViewObject", None), visible)
 diff --git a/src/Mod/Assembly/SandboxCompat.py b/src/Mod/Assembly/SandboxCompat.py
 new file mode 100644
-index 00000000000..e7497274dc3
+index 0000000000..e7497274dc
 --- /dev/null
 +++ b/src/Mod/Assembly/SandboxCompat.py
 @@ -0,0 +1,644 @@
@@ -14595,7 +14595,7 @@ index 00000000000..e7497274dc3
 +    return "\n".join(html)
 diff --git a/src/Mod/Assembly/SandboxCompatWorker.py b/src/Mod/Assembly/SandboxCompatWorker.py
 new file mode 100644
-index 00000000000..45d5e6674d4
+index 0000000000..45d5e6674d
 --- /dev/null
 +++ b/src/Mod/Assembly/SandboxCompatWorker.py
 @@ -0,0 +1,229 @@
@@ -14829,7 +14829,7 @@ index 00000000000..45d5e6674d4
 +
 +run()
 diff --git a/src/Mod/Assembly/SoSwitchMarker.py b/src/Mod/Assembly/SoSwitchMarker.py
-index 196a2b58265..b7ab939fe9a 100644
+index 196a2b5826..b7ab939fe9 100644
 --- a/src/Mod/Assembly/SoSwitchMarker.py
 +++ b/src/Mod/Assembly/SoSwitchMarker.py
 @@ -143,8 +143,8 @@ class SoSwitchMarker(coin.SoSwitch):
@@ -14844,7 +14844,7 @@ index 196a2b58265..b7ab939fe9a 100644
          t = placement.Base
          self.transform.translation.setValue(t.x, t.y, t.z)
 diff --git a/src/Mod/Assembly/UtilsAssembly.py b/src/Mod/Assembly/UtilsAssembly.py
-index 90df247dec7..9894b283a98 100644
+index 90df247dec..9894b283a9 100644
 --- a/src/Mod/Assembly/UtilsAssembly.py
 +++ b/src/Mod/Assembly/UtilsAssembly.py
 @@ -377,7 +377,12 @@ def getRootPath(obj, part):

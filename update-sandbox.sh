@@ -158,12 +158,15 @@ for f in "${PATCHED_FILES[@]}"; do
     # FCPROJECT-PATCH (2026-10-11): Dateien im OndselSolver-Submodul gehoeren dessen eigenem
     # Repo - "git checkout -- <pfad>" aus der Sandbox heraus greift dort nicht.
     rel="${f#"${ONDSEL_SUBMODULE}/"}"
-    if git -C "$ONDSEL_SUBMODULE" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then
+    # FCPROJECT-PATCH (2026-11-28): "im Submodul-HEAD vorhanden" statt "im Index bekannt" pruefen.
+    # Per "git add -N" vorgemerkte neue Dateien stehen mit LEEREM Inhalt im Index - "git checkout"
+    # hat sie deshalb geleert statt entfernt (Resync 3ba5efe42a: 40 leere Dateien, Build brach ab).
+    if git -C "$ONDSEL_SUBMODULE" cat-file -e "HEAD:${rel}" 2>/dev/null; then
       run git -C "$ONDSEL_SUBMODULE" checkout -- "$rel"
     else
-      # FCPROJECT-PATCH (2026-10-17, Zweig tangent-joint): vom Patch neu angelegte Datei, im
-      # Submodul unversioniert (nicht per "git add -N" vorgemerkt) - "git checkout" kennt sie
-      # nicht. Loeschen, der Patch legt sie in Schritt 6 neu an.
+      # FCPROJECT-PATCH (2026-10-17, Zweig tangent-joint): vom Patch neu angelegte Datei -
+      # Vormerkung aufheben und loeschen, der Patch legt sie in Schritt 6 neu an.
+      run git -C "$ONDSEL_SUBMODULE" rm -q --cached --ignore-unmatch -- "$rel"
       run rm -f -- "$f"
     fi
   else
@@ -250,6 +253,12 @@ if [[ $APPLY_PATCHES -eq 1 ]]; then
     done < <(awk '/^diff --git /{f=$4} /^new file mode/{sub(/^b\//,"",f); print f}' "${PATCHES_DIR}/${p}")
     run git apply "${PATCHES_DIR}/${p}"
   done
+  # FCPROJECT-PATCH (2026-11-28): neue Dateien im OndselSolver-Submodul wieder per "git add -N"
+  # vormerken, damit "git diff" im Submodul (= Quelle des OndselSolver-Patches) sie enthaelt.
+  if [[ $DRY_RUN -eq 0 ]]; then
+    mapfile -t ONDSEL_NEW < <(git -C "$ONDSEL_SUBMODULE" ls-files --others --exclude-standard)
+    [[ ${#ONDSEL_NEW[@]} -gt 0 ]] && git -C "$ONDSEL_SUBMODULE" add -N -- "${ONDSEL_NEW[@]}"
+  fi
 else
   log "Schritt 6/9: uebersprungen (--no-patches)"
 fi
