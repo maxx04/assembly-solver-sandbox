@@ -431,7 +431,7 @@ den Punkt genau auf der Kurve bzw. Kurvenkette (kein neuer Gelenktyp, Dateiforma
 OndselSolver `PointOnCurveJoint` (Fußpunkt-Verfahren, zwei Gleichungen senkrecht zur Tangente als
 Linearkombination der drei Achs-Abstände `DispCompIeqcJeqcKeqc`), FreeCAD
 `makeCurveFootFunction()` (Kante bzw. Draht aus der Referenz, `Extrema_ExtPC`). Plan, Grenzen und
-offene Punkte: `plans/2026-11-01-punkt-auf-kurve.md`; Tests `standalone-check/solver-tests/` und
+offene Punkte: `plans/2026-11-01-punkt-auf-kurve.md`; Tests `sandbox-tests/solver/` und
 `test_point_on_curve_flat`.
 
 Seit 2026-11-21 (`AssemblyObject::makePointOnPathJoint()`):
@@ -525,7 +525,7 @@ Menü Assembly → Sandbox. Plan und Messbefunde: `plans/2026-11-05-datei-normal
 - Hilfsprozesse bekommen ein leeres Profil (`FREECAD_USER_HOME`), das fremde FreeCAD zusätzlich
   eine von Pixi/conda bereinigte Umgebung. Normales FreeCAD: Einstellung
   `SandboxCompatReferenceFreeCAD`, Standard Weekly-AppImage.
-- Test: `standalone-check/kinematic-tests/test_sandbox_compat`.
+- Test: `sandbox-tests/kompatibilitaet/test_sandbox_compat`.
 - **Hinweis-Objekt (2026-11-15, Regel C4):** `SandboxAssemblyMarker.py`. `AssemblySandboxSaveCheck`
   legt es in `slotStartSaveDocument` an, wenn das Dokument eine Baugruppe hat, und setzt
   `ShowInTree` für die Dauer des Speicherns auf sichtbar; `slotFinishSaveDocument` blendet es wieder
@@ -1063,7 +1063,7 @@ Riemen-Trägermarker-Benennung (`setGearJointCarrierMarkerIfAvailable()`/
 `joint->getFullName()` ohne `nestingPrefix` - eigener Folge-Commit vorgesehen, isoliert von der
 Kernfix-Verifikation.
 
-**Verifikation:** neuer Testfall `standalone-check/kinematic-tests/test_fixed_duplicate_instance_flat/`
+**Verifikation:** neuer Testfall `sandbox-tests/identitaet/test_fixed_duplicate_instance_flat/`
 (zwei Instanzen derselben Sub-Baugruppe, je ein eigener äußerer Fixed-Joint mit identischen
 Placement-Werten - ein physikalisch konsistentes, aber für den Solver redundantes Duplikat) -
 PASS auf patched, FAIL auf vanilla (vanilla hat die adressierungsbasierte Auflösung aus §4/§5

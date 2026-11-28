@@ -1,5 +1,5 @@
 # pixi-runtime-env.sh - aktiviert FreeCADs Pixi-Umgebung (conda-forge, Python 3.13, Qt 6.11) fuer
-# den Start der Sandbox-FreeCAD. Wird von run-freecad-sandbox.sh und kinematic-tests/common/
+# den Start der Sandbox-FreeCAD. Wird von run-freecad-sandbox.sh und sandbox-tests/common/
 # run-test.sh per "source" eingebunden (seit 2026-11-01, Ubuntu 26.04; vorher Neon-Qt6 + .venv).
 #
 # Gleiche Aktivierung wie `pixi run` (pixi shell-hook: PATH, CONDA_PREFIX, conda-activate.d).

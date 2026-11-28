@@ -119,5 +119,5 @@ Ziel ist ein **neuer Ordner** (Standard: `<Projekt>_FreeCAD/`). Die Originale bl
   Sandbox UND normalem FreeCAD, nutzt nur dort vorhandene API.
 - `src/Mod/Assembly/CommandSandboxCompat.py`: Dialog + Befehle `Assembly_SandboxCheck`,
   `Assembly_SandboxNormalize`, Menü Assembly → Sandbox.
-- Test `standalone-check/kinematic-tests/test_sandbox_compat` (Zeitlimit per Datei `TIMEOUT`,
+- Test `sandbox-tests/kompatibilitaet/test_sandbox_compat` (Zeitlimit per Datei `TIMEOUT`,
   neu in `run-test.sh`).

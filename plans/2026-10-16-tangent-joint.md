@@ -99,7 +99,7 @@ umgesetzt werden. Langsamer und ungenau bei starker Krümmung.
     (z.B. Ursprung des Teils), weil die Kurve vollständig im Solver liegt.
 - Simulation: Tangent nicht als Antrieb anbieten.
 
-### Schritt 5 — Tests (standalone-check/kinematic-tests)
+### Schritt 5 — Tests (sandbox-tests/)
 Analytisch / Vanilla / gepatcht wie in der README. Vanilla kennt Tangent nicht; der
 Vergleich läuft dort analytisch (Abstand Punkt–Kurve).
 - `test_tangent_vertex_spline_flat`: Punkt auf ebener B-Spline. Nach Solve und nach mehreren
@@ -145,7 +145,7 @@ Abweichungen vom Plan oben:
   sonst auf der Verlängerung der Endtangente.
 - Der Kurvenmarker bleibt das normale JCS (Placement1); die Kurve wird in dessen Koordinaten
   übergeben, `findPlacement()` musste deshalb nicht geändert werden.
-- Solver-Tests liegen unter `standalone-check/solver-tests/` (eigenständig, ohne FreeCAD).
+- Solver-Tests liegen unter `sandbox-tests/solver/` (eigenständig, ohne FreeCAD).
 
 Erledigt:
 - [x] Schritt 1 Solver-Patch (`patches/2026.10.16-ondselsolver-point-on-curve.patch`), alle
@@ -208,13 +208,13 @@ Rand stehen.
    anders, daher FreeCAD ≠ Nachrechnung). Teile mit weiteren Gelenken bleiben, wo sie sind.
 
 **Tests:**
-- Solver: `standalone-check/solver-tests/test_tangent_contacts.cpp`. Flächenauswertung und
+- Solver: `sandbox-tests/solver/test_tangent_contacts.cpp`. Flächenauswertung und
   Projektion, Punkt auf ebener/gewölbter Fläche (Solve + Ziehen), Rad über/unter Ebene und über
   der Beule (auch gekippt mit versetztem Marker), Rad an zusätzlicher senkrechter
   Zylinderführung (kein Aufsetzen, die Korrekturen allein), Kreis rollt um Kreis (Mittenabstand 25),
   Kreis auf Welle, ASMT-Speichern/Einlesen aller drei Arten. Gemessen wird unabhängig vom
   Gelenk (Abtastung + Verfeinerung).
-- FreeCAD: `standalone-check/kinematic-tests/test_tangent_surface_curve_flat` (7 Fälle:
+- FreeCAD: `sandbox-tests/kurven/test_tangent_surface_curve_flat` (7 Fälle:
   Vertex/Beule, Rad über/unter Beule, Rad auf Quader-Deckfläche, Rad an Wellenkurve,
   Referenzen vertauscht, Speichern/Laden), gemessen per OCC `distToShape` und Seitenprüfung.
 

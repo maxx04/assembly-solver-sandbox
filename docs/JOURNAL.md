@@ -3746,7 +3746,7 @@ schon in `Assembly.qrc`), Auswahlprüfung im Dialog, Simulation lehnt Tangent ab
   Nullzeiger (Absturz in `initialize()`); neue Constraint-Klassen deshalb mit `CREATE<T>::With()`.
 
 **Verifikation:**
-- `standalone-check/solver-tests/run-solver-tests.sh` (OndselSolver eigenständig gebaut, ohne
+- `sandbox-tests/solver/run-solver-tests.sh` (OndselSolver eigenständig gebaut, ohne
   FreeCAD): Kurvenauswertung (rationaler Kreis, Ableitungen gegen finite Differenzen,
   Fußpunkt), Solve auf ebener/räumlicher Spline, mit verschobenem/gedrehtem Kurventeil und
   Marker-Versatz, Ziehen entlang der Kurve, Ziehen über das offene Ende (bleibt am Endpunkt),
@@ -3810,3 +3810,17 @@ Marker versetzt):
   alle bestanden.
 - `test_tangent_surface_curve_flat` (neu, 7 Fälle) und `test_tangent_vertex_spline_flat`: PASS.
 - Volle Matrix und Drag-Rundumtest: siehe Commit.
+
+## 2026-11-26: alle Tests nach `sandbox-tests/<thema>/`
+
+Alle Tests der Sandbox liegen jetzt in `sandbox-tests/`, nach Thema geordnet (`gelenke`,
+`verschachtelt`, `identitaet`, `ziehen`, `simulation`, `kurven`, `redundanz`,
+`kompatibilitaet`, `jointtype-matrix`, `solver`, `common`). Vorher lagen sie in
+`standalone-check/kinematic-tests/`, `standalone-check/solver-tests/` und
+`standalone-check/tools/drag_sweep.py`. Es sind dieselben 603 Dateien (Skripte, TIMEOUT,
+Ausgangs-.FCStd). Testfall-Pfade sind relativ zu `sandbox-tests/`; Verweise auf Nachbartests
+suchen per `glob(sandbox-tests/*/<name>)` und brechen deshalb nicht, wenn ein Test das Thema
+wechselt.
+
+Warum nicht `tests/`: den Ordner hat FreeCAD-Upstream selbst (C++-Unit-Tests). Im
+Sparse-Checkout und beim GitHub-Abgleich haette sich unserer mit dem von Upstream gemischt.

@@ -30,7 +30,7 @@ Tangent) tauscht Referenz/Placement **im Gelenkobjekt selbst**. Gehört das Gele
 Unterbaugruppe (über `nestingPrefix` geholt), wird damit das Original im Unterdokument
 verändert. Zu prüfen, ob das in der Praxis passiert und ob es beim Speichern bleibt.
 
-Drag-Rundumtest (`tools/drag_sweep.py`) zieht heute nur Slider, Revolute, Cylindrical.
+Drag-Rundumtest (`sandbox-tests/ziehen/drag_sweep.py`) zieht heute nur Slider, Revolute, Cylindrical.
 
 ## Phasen
 
@@ -91,7 +91,7 @@ Vorschlag: 0 → 1 → 2 → 3 → 4 → 5, Tangent (6) unabhängig davon, sobal
 
 ## Stand 2026-10-28: Phase 0 umgesetzt, erste Bestandsaufnahme
 
-Testgeruest `standalone-check/kinematic-tests/jointtype-matrix/` (`jointtype_matrix.py`,
+Testgeruest `sandbox-tests/jointtype-matrix/` (`jointtype_matrix.py`,
 `build_fixtures.py`, `run_matrix.py`), 12 Faelle x 4 Kontexte = 48 Fixturen unter `fixtures/`.
 Noch nicht committet.
 

@@ -64,4 +64,4 @@ compilerabhängig.
 
 ## Dateien
 
-- `asmt_export_check.py` – Repro (über `standalone-check/kinematic-tests/common/run-test.sh`).
+- `asmt_export_check.py` – Repro (über `sandbox-tests/common/run-test.sh`).

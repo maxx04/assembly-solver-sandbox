@@ -1,6 +1,6 @@
 import os, re, sys, tempfile
 import FreeCAD as App
-KT = "/home/maxx/Dokumente/FreeCAD-Development/assembly-solver-sandbox/standalone-check/kinematic-tests"
+KT = "/home/maxx/Dokumente/FreeCAD-Development/assembly-solver-sandbox/sandbox-tests"
 sys.path.insert(0, os.path.join(KT, "common"))
 import joint_test_utils as jtu
 
@@ -8,7 +8,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="asmtexp")
     out = os.path.join(tmp, "t.FCStd")
     for test in ("test_fixed_joint_flat", "test_revolute_joint_flat"):
-        fixture = jtu.fixture_path(os.path.join(KT, test))
+        fixture = jtu.fixture_path(os.path.join(KT, "gelenke", test))
         jtu.copy_fixture_to_output(fixture, out)
         doc = App.openDocument(out)
         asm = doc.getObject("Assembly")

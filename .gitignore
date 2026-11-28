@@ -12,11 +12,11 @@ build/
 standalone-check/build/
 # FCPROJECT-PATCH (2026-09-11): seit der Ordner-Umstrukturierung 2026-09-09 liegt fcstd-output/
 # nicht mehr zentral, sondern je Testfall im eigenen Unterordner
-# (standalone-check/kinematic-tests/test_*/fcstd-output/) - die alte, nur den zentralen Pfad
+# (seit 2026-11-26: sandbox-tests/<thema>/test_*/fcstd-output/) - die alte, nur den zentralen Pfad
 # treffende Regel darunter war dadurch stillschweigend wirkungslos geworden. "**" matcht
 # beliebig viele Verzeichnisebenen dazwischen, deckt also auch kuenftige, noch tiefer
 # verschachtelte Testfaelle ab.
-standalone-check/kinematic-tests/**/fcstd-output/
+sandbox-tests/**/fcstd-output/
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
@@ -34,10 +34,16 @@ __pycache__/
 .DS_Store
 
 # FreeCAD-Backup-Dateien, die beim (Re-)Speichern automatisch entstehen - betrifft u.a.
-# standalone-check/kinematic-tests/fixtures/ (git-getrackte Ausgangs-.FCStd-Dateien, siehe
+# sandbox-tests/**/fixtures/ (git-getrackte Ausgangs-.FCStd-Dateien, siehe
 # Projekt-Memory "reference-nested-fixture-methodology") - nur die eigentliche .FCStd soll
 # getrackt werden, nicht die Backup-Kopie vom letzten Ueberschreiben.
 *.FCBak
 
 # Logs von update-sandbox.sh (falls spaeter analog zu FCProjects update-logs/ angelegt)
 patches/update-logs/
+
+# Claude Codes eigener Einstellungsordner - lokale Tool-Konfiguration, kein Projektinhalt.
+# Liegt ausserhalb der Sparse-Checkout-Definition dieses Repos, "git add" schlaegt dafuer
+# ohnehin fehl ("outside your partial checkout definition") - hier nur, damit es nicht
+# staendig als "Aenderung" in VSCodes Quellcodeverwaltung auftaucht.
+.claude/

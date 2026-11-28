@@ -135,7 +135,7 @@ eingebaut, aber nicht committet) bleibt drin, weil der neue Test sie nutzt.
    - `BG43.isPartGrounded(real 045)` ist False (im BG43-Kontext ignoriert);
    - kein Drift über 1e-6 mm zwischen solve2 und solve3;
    - die Meldung „ignoriert verschachtelte Erdung“ erscheint, „schaltet … ab“ nicht mehr.
-3. **Neuer allgemeiner Regressionstest** `standalone-check/kinematic-tests/test_nested_grounding_context_isolation/`:
+3. **Neuer allgemeiner Regressionstest** `sandbox-tests/verschachtelt/test_nested_grounding_context_isolation/`:
    - läuft über **alle** vorhandenen `*_nested_flex`- und `*_double_nested_flex`-Fixturen (Sub mit
      eigenem geerdetem BoxA, äußere BG mit geerdetem BoxC + Joint = genau diese Topologieklasse);
    - prüft für jede Ebene nach dem äußeren Solve: Die Erdung der Unter-BG ist unverändert (ReadOnly),

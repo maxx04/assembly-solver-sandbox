@@ -415,7 +415,7 @@ if [[ $DRY_RUN -eq 0 ]]; then
   echo "  1. Sandbox-FreeCAD schliessen"
   echo "  2. cmake --build standalone-check/build --target rebuild-fresh-and-deploy"
   echo "     (VS Code: Tasks -> rebuild-fresh-and-deploy; kompletter Neubau aus leerem Build-Ordner)"
-  echo "  3. standalone-check/kinematic-tests/common/run-all-tests.sh /home/maxx/freecad-sandbox/install"
+  echo "  3. sandbox-tests/common/run-all-tests.sh /home/maxx/freecad-sandbox/install"
   echo "     (Vanilla-Vergleich: ... run-all-tests.sh /home/maxx/freecad/App_weekly/freecad.App)"
   echo "  4. VANILLA_BASE in patches/PATCHES.txt aktualisieren, Patch neu erzeugen, check-patches.sh"
 else

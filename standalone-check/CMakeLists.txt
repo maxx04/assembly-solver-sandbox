@@ -160,12 +160,12 @@ add_custom_target(check-patches
 )
 
 # --- Kinematik-Testsuite: analytisch vs. vanilla-FreeCAD vs. gepatchter Stand -------------
-# Autonome Xvfb-Tests, siehe kinematic-tests/README.md. NICHT Teil von ALL (startet einen
+# Autonome Xvfb-Tests, siehe sandbox-tests/README.md. NICHT Teil von ALL (startet einen
 # eigenen FreeCAD-Gui-Prozess pro Installation, braucht Xvfb). Zwei separate Targets, damit
 # gezielt einzeln geprueft werden kann, ob eine Aenderung vanilla-Verhalten beeinflusst hat.
 #
 # Beide Targets laufen ueber run-all-tests.sh und fuehren damit die GESAMTE Testmatrix aus
-# (alle test_*.py in kinematic-tests/, aktuell: Fixed/Revolute/Cylindrical/Slider/Ball, flach -
+# (alle sandbox-tests/<thema>/test_*/test_*.py, aktuell: Fixed/Revolute/Cylindrical/Slider/Ball, flach -
 # siehe README.md "Aktuelle Tests"), nicht mehr nur test_fixed_joint_flat.py wie zu Beginn.
 # Einen einzelnen Testfall gezielt debuggen: run-test.sh direkt aufrufen (siehe dessen eigene
 # Kommentare) statt ueber dieses Target.
@@ -179,17 +179,17 @@ set(KINEMATIC_TEST_INSTALL_VANILLA "/home/maxx/freecad/App_weekly/freecad.App" C
     "Unmodifiziertes FreeCAD als Vergleichsreferenz (Weekly-AppImage)")
 
 add_custom_target(kinematic-test-patched
-    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/kinematic-tests/common/run-all-tests.sh"
+    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/../sandbox-tests/common/run-all-tests.sh"
             "${KINEMATIC_TEST_INSTALL_PATCHED}"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/kinematic-tests"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../sandbox-tests"
     COMMENT "Kinematik-Testmatrix (alle test_*.py) gegen gepatchten Stand (${KINEMATIC_TEST_INSTALL_PATCHED})"
     VERBATIM
     USES_TERMINAL
 )
 add_custom_target(kinematic-test-vanilla
-    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/kinematic-tests/common/run-all-tests.sh"
+    COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/../sandbox-tests/common/run-all-tests.sh"
             "${KINEMATIC_TEST_INSTALL_VANILLA}"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/kinematic-tests"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../sandbox-tests"
     COMMENT "Kinematik-Testmatrix (alle test_*.py) gegen unmodifiziertes FreeCAD (${KINEMATIC_TEST_INSTALL_VANILLA})"
     VERBATIM
     USES_TERMINAL

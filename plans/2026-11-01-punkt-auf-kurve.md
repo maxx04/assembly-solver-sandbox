@@ -18,7 +18,7 @@ Zwei Gleichungen verlangen, dass der Abstand senkrecht zur Tangente null ist:
 - `PointOnCurveConstraintIqcJqc` (eine Gleichung), `PointOnCurveJoint` (zwei, 4 Freiheitsgrade
   bleiben), `ASMTPointOnCurveJoint` (Kurve als Funktion `CurveFootFunction`, nicht in .asmt
   gespeichert).
-- Test ohne FreeCAD: `standalone-check/solver-tests/point_on_curve_test.cpp`
+- Test ohne FreeCAD: `sandbox-tests/solver/point_on_curve_test.cpp`
   (`run_point_on_curve_test.sh`): Schraubenlinie, 5 Startlagen inkl. verschobener und gedrehter
   Grundplatte - Punkt danach ≤ 6e-15 mm auf der Kurve.
 
