@@ -6,7 +6,7 @@
 #     gegen ein ECHTES Vanilla-Checkout des Ziel-Commits, nicht mehr gegen HEAD - siehe dortige
 #     Kommentare)
 #
-# VANILLA_BASE: 3ba5efe42a
+# VANILLA_BASE: 8c0b399d7c
 # ^ Nutzerauftrag 2026-09-27 ("wer prueft, dass alle Commits im Patch landen?"): der Commit,
 # gegen den die Patches oben den Diff bilden (git diff VANILLA_BASE HEAD -- src/Mod/Assembly
 # src/3rdParty/OndselSolver). check-patches.sh liest diese Zeile automatisch und prueft nach dem
@@ -226,7 +226,8 @@ build: 2026.10.17-freecad-version-suffix-sandbox.patch
 # Teils schreibt eine geoeffnete Baugruppe den alten Pfad (FCProject-DocObserver-Test FAIL).
 # Weekly 2026.10.28 enthaelt den Commit noch nicht und schreibt relativ. Entfernen, sobald Upstream
 # korrigiert (Faktenblatt bugreports/xlink-absolute-path-regression/).
-build: 2026.11.01-freecad-xlink-relative-path-revert.patch
+# ENTFERNT 2026-12-05 (Resync 8c0b399d7c): Upstream hat den Commit mit 7726da8db1 zurueckgenommen
+# (Revert "fix errored XLink's file property"), Vanilla enthaelt jetzt genau diese Aenderung.
 
 # 2026-11-07: Absturz beim Schliessen einer Skizze (Nutzer, Projekt 4xCNC_GEH). Gui::TaskView::
 # accept()/reject() merkten sich einen Iterator in taskInfos und den Dialog-Zeiger und benutzten
@@ -236,4 +237,6 @@ build: 2026.11.01-freecad-xlink-relative-path-revert.patch
 # QObject::doSetProperty aus TaskView::reject. Jetzt QPointer auf den Dialog, Iterator nach dem
 # Aufruf nicht mehr benutzt. Upstream main (de81f43ebd) unveraendert - Kandidat fuer einen
 # Bugreport (Text schreibt der Nutzer).
-build: 2026.11.07-freecad-taskview-accept-reject-dangling.patch
+# ENTFERNT 2026-12-05 (Resync 8c0b399d7c): Upstream hat denselben Fehler mit 3120e706f4 behoben
+# ("Fix TaskView::reject()/accept() UAF"): Eintrag nach dem Aufruf neu suchen, fehlt er -> return.
+# Deckt auch den ungueltigen Iterator nach emplace_back ab.

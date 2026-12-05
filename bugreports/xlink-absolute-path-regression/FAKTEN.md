@@ -42,3 +42,9 @@ absoluten Pfad zu schreiben. Die Sandbox nimmt die Zeile bis dahin per Build-Pat
 - Gegen die nächste Weekly, die 24ea8589aa enthält (erwartet: absolut).
 - Issue #33468 lesen: welchen Fall der Commit beheben sollte, damit der Vorschlag ihn nicht wieder
   aufbricht.
+
+## Erledigt 2026-12-05
+
+Upstream hat den Commit mit 7726da8db1 (Revert "fix errored XLink's file property") zurueckgenommen.
+Der Sandbox-Build-Patch `2026.11.01-freecad-xlink-relative-path-revert.patch` ist seit dem Resync auf
+8c0b399d7c entfernt.
