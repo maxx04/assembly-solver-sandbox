@@ -24,6 +24,7 @@ Im Git liegen nur Skripte und die Ausgangs-`.FCStd` (`fixtures/`); `fcstd-output
 
 ```bash
 cd sandbox-tests
+./common/run-full-battery.sh /home/maxx/freecad-sandbox/install                       # ALLES (Standard nach Update, ~45 min)
 ./common/run-all-tests.sh /home/maxx/freecad-sandbox/install                          # alle test_*.py
 ./common/run-test.sh /home/maxx/freecad-sandbox/install jointtype-matrix/run_matrix.py # Matrix
 ./common/run-test.sh /home/maxx/freecad-sandbox/install ziehen/drag_sweep.py           # Rundumtest
