@@ -3370,7 +3370,7 @@ index 3357ebb29b..2d4fb182b8 100644
  
      return ret;
 diff --git a/src/Mod/Assembly/App/AssemblyObject.cpp b/src/Mod/Assembly/App/AssemblyObject.cpp
-index 28fc35f9cd..c724f0582a 100644
+index 31c346d314..151e4512a3 100644
 --- a/src/Mod/Assembly/App/AssemblyObject.cpp
 +++ b/src/Mod/Assembly/App/AssemblyObject.cpp
 @@ -22,6 +22,10 @@
@@ -4060,23 +4060,19 @@ index 28fc35f9cd..c724f0582a 100644
  
      // Iterate through all joints and motions in the MBD system
      mbdAssembly->mbdSystem->jointsMotionsDo([&](std::shared_ptr<MbD::Joint> jm) {
-@@ -426,13 +860,26 @@ void AssemblyObject::updateSolveStatus()
-             // A constraint is redundant if its spec starts with "Redundant"
-             if (spec.rfind("Redundant", 0) == 0) {
+@@ -425,14 +859,23 @@ void AssemblyObject::updateSolveStatus()
+             // Equations the solver removed do not restrict the assembly's motion.
+             if (con->isRedundant()) {
                  isJointRedundant = true;
 +                Base::Console().log(
 +                    "FCPROJECT-DEBUG updateSolveStatus: redundant constraint '{}' in solver joint '{}'\n",
-+                    spec,
++                    con->constraintSpec(),
 +                    jm->name
 +                );
              }
-             // Base::Console().warning("    - {}\n", spec);
--            --lastDoF;
-+            // FCPROJECT-PATCH (2026-10-14, Regel C7): herausgenommene Bedingungen sind von den
-+            // uebrigen abhaengig und nehmen keinen Freiheitsgrad weg.
-+            if (!con->isRedundant()) {
-+                --lastDoF;
-+            }
+             else {
+                 --lastDoF;
+             }
          });
  
 -        const std::string fullName = cleanJointName(jm->name);
@@ -4090,7 +4086,7 @@ index 28fc35f9cd..c724f0582a 100644
  
          // We only care about objects that are actual joints in the FreeCAD document.
          // This effectively filters out the grounding joints, which are named after parts.
-@@ -441,8 +888,11 @@ void AssemblyObject::updateSolveStatus()
+@@ -441,8 +884,11 @@ void AssemblyObject::updateSolveStatus()
          }
  
          if (isJointRedundant) {
@@ -4104,7 +4100,7 @@ index 28fc35f9cd..c724f0582a 100644
              if (std::find(lastRedundantJoints.begin(), lastRedundantJoints.end(), objName)
                  == lastRedundantJoints.end()) {
                  lastRedundantJoints.push_back(objName);
-@@ -450,16 +900,155 @@ void AssemblyObject::updateSolveStatus()
+@@ -450,16 +896,155 @@ void AssemblyObject::updateSolveStatus()
          }
      });
  
@@ -4263,7 +4259,7 @@ index 28fc35f9cd..c724f0582a 100644
      mbdAssembly = makeMbdAssembly();
      objectPartMap.clear();
  
-@@ -471,21 +1060,72 @@ int AssemblyObject::generateSimulation(App::DocumentObject* sim)
+@@ -471,21 +1056,72 @@ int AssemblyObject::generateSimulation(App::DocumentObject* sim)
          return -6;
      }
  
@@ -4345,7 +4341,7 @@ index 28fc35f9cd..c724f0582a 100644
      }
  
      motions.clear();
-@@ -520,7 +1160,7 @@ int Assembly::AssemblyObject::updateForFrame(size_t index)
+@@ -520,7 +1156,7 @@ int Assembly::AssemblyObject::updateForFrame(size_t index)
  
      mbdAssembly->updateForFrame(index);
      setNewPlacements();
@@ -4354,7 +4350,7 @@ index 28fc35f9cd..c724f0582a 100644
      redrawJointPlacements(jointDocs);
      return 0;
  }
-@@ -542,19 +1182,43 @@ bool AssemblyObject::requiresRigidSolveForMove(const std::vector<App::DocumentOb
+@@ -542,19 +1178,43 @@ bool AssemblyObject::requiresRigidSolveForMove(const std::vector<App::DocumentOb
  void AssemblyObject::preDrag(std::vector<App::DocumentObject*> dragParts)
  {
      bundleFixed = true;
@@ -4402,7 +4398,7 @@ index 28fc35f9cd..c724f0582a 100644
  
      for (auto part : dragParts) {
          const bool isRigidClustered = getRigidRepresentative(part) != nullptr;
-@@ -568,7 +1232,7 @@ void AssemblyObject::preDrag(std::vector<App::DocumentObject*> dragParts)
+@@ -568,7 +1228,7 @@ void AssemblyObject::preDrag(std::vector<App::DocumentObject*> dragParts)
          // During ungrounded island dragging, prepareMbdForIslandDrag seeds the MBD system from
          // the dragged parts, so objectPartMap is the source of truth instead.
          // - Active rigid-cluster members are solver-connected through the shared MbD part.
@@ -4411,7 +4407,7 @@ index 28fc35f9cd..c724f0582a 100644
              continue;
          }
  
-@@ -589,11 +1253,33 @@ void AssemblyObject::preDrag(std::vector<App::DocumentObject*> dragParts)
+@@ -589,11 +1249,33 @@ void AssemblyObject::preDrag(std::vector<App::DocumentObject*> dragParts)
              // If not identity, then it's a bundled object. Some bundled objects may
              // have identity placement if they have the same position as the main object of
              // the bundle. But they're not going to be a problem.
@@ -4445,7 +4441,7 @@ index 28fc35f9cd..c724f0582a 100644
  }
  
  void AssemblyObject::prepareMbdForIslandDrag(std::vector<App::DocumentObject*> dragParts)
-@@ -612,7 +1298,7 @@ void AssemblyObject::prepareMbdForIslandDrag(std::vector<App::DocumentObject*> d
+@@ -612,7 +1294,7 @@ void AssemblyObject::prepareMbdForIslandDrag(std::vector<App::DocumentObject*> d
          }
      }
  
@@ -4454,7 +4450,7 @@ index 28fc35f9cd..c724f0582a 100644
      removeUnconnectedJoints(joints, seededParts);
      if (joints.empty()) {
          objectPartMap.clear();
-@@ -622,8 +1308,17 @@ void AssemblyObject::prepareMbdForIslandDrag(std::vector<App::DocumentObject*> d
+@@ -622,8 +1304,17 @@ void AssemblyObject::prepareMbdForIslandDrag(std::vector<App::DocumentObject*> d
  
      jointParts(joints);
  
@@ -4472,7 +4468,7 @@ index 28fc35f9cd..c724f0582a 100644
      }
      catch (const std::exception& e) {
          FC_ERR("Drag setup failed: " << e.what());
-@@ -648,6 +1343,9 @@ void AssemblyObject::doDragStep()
+@@ -648,6 +1339,9 @@ void AssemblyObject::doDragStep()
      try {
          std::vector<std::shared_ptr<MbD::ASMTPart>> dragMbdParts;
          std::unordered_set<ASMTPart*> seenMbdParts;
@@ -4482,7 +4478,7 @@ index 28fc35f9cd..c724f0582a 100644
  
          for (auto& part : draggedParts) {
              if (!part) {
-@@ -666,34 +1364,77 @@ void AssemblyObject::doDragStep()
+@@ -666,34 +1360,77 @@ void AssemblyObject::doDragStep()
              dragMbdParts.push_back(mbdPart);
  
              Base::Placement plc = getPlacementFromProp(part, "Placement");
@@ -4576,7 +4572,7 @@ index 28fc35f9cd..c724f0582a 100644
              for (auto* joint : joints) {
                  if (joint->Visibility.getValue()) {
                      // redraw only the moving joint as its quite slow as its python code.
-@@ -741,6 +1482,23 @@ bool AssemblyObject::validateNewPlacements()
+@@ -741,6 +1478,23 @@ bool AssemblyObject::validateNewPlacements()
                      newPlacement = newPlacement * it->second.offsetPlc;
                  }
  
@@ -4600,7 +4596,7 @@ index 28fc35f9cd..c724f0582a 100644
                  if (!oldPlc.isSame(newPlacement, Precision::Confusion())) {
                      Base::Console().warning(
                          "Assembly : Ignoring bad solve, a grounded object ({}) moved.\n",
-@@ -829,9 +1587,9 @@ void AssemblyObject::exportAsASMT(std::string fileName)
+@@ -829,9 +1583,9 @@ void AssemblyObject::exportAsASMT(std::string fileName)
      rebuildRigidClusters();
      fixGroundedParts();
  
@@ -4612,7 +4608,7 @@ index 28fc35f9cd..c724f0582a 100644
  
      mbdAssembly->outputFile(fileName);
  }
-@@ -866,26 +1624,36 @@ void AssemblyObject::rebuildRigidClusters()
+@@ -866,26 +1620,36 @@ void AssemblyObject::rebuildRigidClusters()
          }
      };
  
@@ -4662,7 +4658,7 @@ index 28fc35f9cd..c724f0582a 100644
          }
      }
  
-@@ -1056,8 +1824,49 @@ bool isFinitePlacement(const Base::Placement& plc)
+@@ -1056,8 +1820,49 @@ bool isFinitePlacement(const Base::Placement& plc)
  }
  }  // namespace
  
@@ -4712,7 +4708,7 @@ index 28fc35f9cd..c724f0582a 100644
      for (auto& pair : objectPartMap) {
          App::DocumentObject* obj = pair.first;
          std::shared_ptr<ASMTPart> mbdPart = pair.second.part;
-@@ -1072,11 +1881,35 @@ void AssemblyObject::setNewPlacements()
+@@ -1072,11 +1877,35 @@ void AssemblyObject::setNewPlacements()
              continue;
          }
  
@@ -4748,7 +4744,7 @@ index 28fc35f9cd..c724f0582a 100644
          if (!isFinitePlacement(newPlacement)) {
              Base::Console().warning(
                  "Assembly: solver returned a non-finite placement for '{}'; keeping its "
-@@ -1085,43 +1918,206 @@ void AssemblyObject::setNewPlacements()
+@@ -1085,43 +1914,206 @@ void AssemblyObject::setNewPlacements()
              );
              continue;
          }
@@ -4971,7 +4967,7 @@ index 28fc35f9cd..c724f0582a 100644
          }
  
          Py::Object attr = jointPy.getAttr("redrawJointPlacements");
-@@ -1140,8 +2136,157 @@ void AssemblyObject::redrawJointPlacement(App::DocumentObject* joint)
+@@ -1140,8 +2132,157 @@ void AssemblyObject::redrawJointPlacement(App::DocumentObject* joint)
      }
  }
  
@@ -5129,7 +5125,7 @@ index 28fc35f9cd..c724f0582a 100644
      auto assembly = CREATE<ASMTAssembly>::With();
      assembly->externalSystem->freecadAssemblyObject = this;
      assembly->setName("OndselAssembly");
-@@ -1157,16 +2302,39 @@ std::shared_ptr<ASMTAssembly> AssemblyObject::makeMbdAssembly()
+@@ -1157,16 +2298,39 @@ std::shared_ptr<ASMTAssembly> AssemblyObject::makeMbdAssembly()
  App::DocumentObject* AssemblyObject::getJointOfPartConnectingToGround(
      App::DocumentObject* part,
      std::string& name,
@@ -5172,7 +5168,7 @@ index 28fc35f9cd..c724f0582a 100644
          if (!joint) {
              continue;
          }
-@@ -1175,18 +2343,28 @@ App::DocumentObject* AssemblyObject::getJointOfPartConnectingToGround(
+@@ -1175,18 +2339,28 @@ App::DocumentObject* AssemblyObject::getJointOfPartConnectingToGround(
              continue;
          }
  
@@ -5205,7 +5201,7 @@ index 28fc35f9cd..c724f0582a 100644
              return joint;
          }
      }
-@@ -1202,8 +2380,13 @@ App::DocumentObject* AssemblyObject::getJointOfPartForUngroundedDrag(
+@@ -1202,8 +2376,13 @@ App::DocumentObject* AssemblyObject::getJointOfPartForUngroundedDrag(
          return nullptr;
      }
  
@@ -5221,7 +5217,7 @@ index 28fc35f9cd..c724f0582a 100644
          if (!joint || !isJointTypeConnecting(joint)) {
              continue;
          }
-@@ -1273,15 +2456,43 @@ ViewGroup* AssemblyObject::getExplodedViewGroup() const
+@@ -1273,15 +2452,43 @@ ViewGroup* AssemblyObject::getExplodedViewGroup() const
      return nullptr;
  }
  
@@ -5267,7 +5263,7 @@ index 28fc35f9cd..c724f0582a 100644
      Base::PyGILStateLocker lock;
      for (auto joint : jointGroup->getObjects()) {
          if (!joint) {
-@@ -1289,16 +2500,58 @@ std::vector<App::DocumentObject*> AssemblyObject::getJoints(bool delBadJoints, b
+@@ -1289,16 +2496,58 @@ std::vector<App::DocumentObject*> AssemblyObject::getJoints(bool delBadJoints, b
          }
  
          auto* prop = dynamic_cast<App::PropertyBool*>(joint->getPropertyByName("Suppressed"));
@@ -5326,7 +5322,7 @@ index 28fc35f9cd..c724f0582a 100644
              if (delBadJoints) {
                  getDocument()->removeObject(joint->getNameInDocument());
              }
-@@ -1308,16 +2561,71 @@ std::vector<App::DocumentObject*> AssemblyObject::getJoints(bool delBadJoints, b
+@@ -1308,16 +2557,71 @@ std::vector<App::DocumentObject*> AssemblyObject::getJoints(bool delBadJoints, b
          auto proxy = dynamic_cast<App::PropertyPythonObject*>(joint->getPropertyByName("Proxy"));
          if (proxy) {
              if (proxy->getValue().hasAttr("setJointConnectors")) {
@@ -5402,7 +5398,7 @@ index 28fc35f9cd..c724f0582a 100644
          }
      }
  
-@@ -1349,7 +2657,7 @@ std::vector<App::DocumentObject*> AssemblyObject::getGroundedJoints()
+@@ -1349,7 +2653,7 @@ std::vector<App::DocumentObject*> AssemblyObject::getGroundedJoints()
      return joints;
  }
  
@@ -5411,7 +5407,7 @@ index 28fc35f9cd..c724f0582a 100644
  {
      std::vector<App::DocumentObject*> rigid_groups {};
  
-@@ -1400,7 +2708,7 @@ std::vector<App::DocumentObject*> AssemblyObject::getRigidGroups()
+@@ -1400,7 +2704,7 @@ std::vector<App::DocumentObject*> AssemblyObject::getRigidGroups()
                  continue;
              }
  
@@ -5420,7 +5416,7 @@ index 28fc35f9cd..c724f0582a 100644
                  prop->setValue(validMembers);
              }
  
-@@ -1411,13 +2719,36 @@ std::vector<App::DocumentObject*> AssemblyObject::getRigidGroups()
+@@ -1411,13 +2715,36 @@ std::vector<App::DocumentObject*> AssemblyObject::getRigidGroups()
      return rigid_groups;
  }
  
@@ -5458,7 +5454,7 @@ index 28fc35f9cd..c724f0582a 100644
      std::vector<App::DocumentObject*> jointsOf;
  
      for (auto joint : joints) {
-@@ -1431,26 +2762,119 @@ std::vector<App::DocumentObject*> AssemblyObject::getJointsOfObj(App::DocumentOb
+@@ -1431,26 +2758,119 @@ std::vector<App::DocumentObject*> AssemblyObject::getJointsOfObj(App::DocumentOb
      return jointsOf;
  }
  
@@ -5587,7 +5583,7 @@ index 28fc35f9cd..c724f0582a 100644
  {
      std::unordered_set<App::DocumentObject*> groundedSet;
      std::vector<App::DocumentObject*> allParts = getAssemblyComponents(this);
-@@ -1480,10 +2904,310 @@ std::unordered_set<App::DocumentObject*> AssemblyObject::getGroundedParts()
+@@ -1480,10 +2900,310 @@ std::unordered_set<App::DocumentObject*> AssemblyObject::getGroundedParts()
          }
      }
  
@@ -5900,7 +5896,7 @@ index 28fc35f9cd..c724f0582a 100644
      std::vector<App::DocumentObject*> groundedSnapshot(groundedSet.begin(), groundedSet.end());
      for (auto* groundedObj : groundedSnapshot) {
          if (!groundedObj) {
-@@ -1506,14 +3230,69 @@ std::unordered_set<App::DocumentObject*> AssemblyObject::fixGroundedParts()
+@@ -1506,14 +3226,69 @@ std::unordered_set<App::DocumentObject*> AssemblyObject::fixGroundedParts()
  {
      auto groundedParts = getGroundedParts();
  
@@ -5973,7 +5969,7 @@ index 28fc35f9cd..c724f0582a 100644
      }
      return groundedParts;
  }
-@@ -1528,7 +3307,21 @@ void AssemblyObject::fixGroundedPart(App::DocumentObject* obj, Base::Placement&
+@@ -1528,7 +3303,21 @@ void AssemblyObject::fixGroundedPart(App::DocumentObject* obj, Base::Placement&
      auto mbdMarker1 = makeMbdMarker(markerName1, plc);
      mbdAssembly->addMarker(mbdMarker1);
  
@@ -5996,7 +5992,7 @@ index 28fc35f9cd..c724f0582a 100644
  
      std::string markerName2 = "FixingMarker";
      Base::Placement basePlc = Base::Placement();
-@@ -1546,13 +3339,23 @@ void AssemblyObject::fixGroundedPart(App::DocumentObject* obj, Base::Placement&
+@@ -1546,13 +3335,23 @@ void AssemblyObject::fixGroundedPart(App::DocumentObject* obj, Base::Placement&
      mbdAssembly->addJoint(mbdJoint);
  }
  
@@ -6022,7 +6018,7 @@ index 28fc35f9cd..c724f0582a 100644
      if (!part) {
          return false;
      }
-@@ -1570,31 +3373,17 @@ bool AssemblyObject::isJointConnectingPartToGround(App::DocumentObject* joint, c
+@@ -1570,31 +3369,17 @@ bool AssemblyObject::isJointConnectingPartToGround(App::DocumentObject* joint, c
      }
  
      // to know if a joint is connecting to ground we disable all the other joints
@@ -6063,7 +6059,7 @@ index 28fc35f9cd..c724f0582a 100644
  }
  
  bool AssemblyObject::isJointTypeConnecting(App::DocumentObject* joint)
-@@ -1624,34 +3413,87 @@ bool AssemblyObject::isObjInSetOfObjRefs(App::DocumentObject* obj, const std::ve
+@@ -1624,34 +3409,87 @@ bool AssemblyObject::isObjInSetOfObjRefs(App::DocumentObject* obj, const std::ve
  }
  
  void AssemblyObject::removeUnconnectedJoints(
@@ -6161,7 +6157,7 @@ index 28fc35f9cd..c724f0582a 100644
              }
          ),
          joints.end()
-@@ -1661,23 +3503,66 @@ void AssemblyObject::removeUnconnectedJoints(
+@@ -1661,23 +3499,66 @@ void AssemblyObject::removeUnconnectedJoints(
  void AssemblyObject::traverseAndMarkConnectedParts(
      App::DocumentObject* currentObj,
      std::vector<ObjRef>& connectedParts,
@@ -6237,7 +6233,7 @@ index 28fc35f9cd..c724f0582a 100644
  )
  {
      if (!part) {
-@@ -1686,13 +3571,21 @@ std::vector<ObjRef> AssemblyObject::getConnectedParts(
+@@ -1686,13 +3567,21 @@ std::vector<ObjRef> AssemblyObject::getConnectedParts(
  
      std::vector<ObjRef> connectedParts;
  
@@ -6262,7 +6258,7 @@ index 28fc35f9cd..c724f0582a 100644
  
          if (!obj1 || !obj2) {
              continue;
-@@ -1744,44 +3637,199 @@ bool AssemblyObject::isPartGrounded(App::DocumentObject* obj)
+@@ -1744,44 +3633,199 @@ bool AssemblyObject::isPartGrounded(App::DocumentObject* obj)
      return false;
  }
  
@@ -6472,7 +6468,7 @@ index 28fc35f9cd..c724f0582a 100644
          for (auto& mbdJoint : mbdJoints) {
              mbdAssembly->addJoint(mbdJoint);
          }
-@@ -1809,8 +3857,14 @@ void Assembly::AssemblyObject::create_mbdSimulationParameters(App::DocumentObjec
+@@ -1809,8 +3853,14 @@ void Assembly::AssemblyObject::create_mbdSimulationParameters(App::DocumentObjec
      mbdSim->seterrorTol(valueOf(sim, "fGlobalErrorTolerance"));
  }
  
@@ -6488,7 +6484,7 @@ index 28fc35f9cd..c724f0582a 100644
      switch (type) {
          case JointType::Fixed:
              if (bundleFixed) {
-@@ -1831,7 +3885,7 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointOfType(App::DocumentObjec
+@@ -1831,7 +3881,7 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointOfType(App::DocumentObjec
              return CREATE<ASMTSphericalJoint>::With();
  
          case JointType::Distance:
@@ -6497,7 +6493,7 @@ index 28fc35f9cd..c724f0582a 100644
  
          case JointType::Parallel:
              return CREATE<ASMTParallelAxesJoint>::With();
-@@ -1856,14 +3910,12 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointOfType(App::DocumentObjec
+@@ -1856,14 +3906,12 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointOfType(App::DocumentObjec
          }
  
          case JointType::Screw: {
@@ -6514,7 +6510,7 @@ index 28fc35f9cd..c724f0582a 100644
  
              auto mbdJoint = CREATE<ASMTScrewJoint>::With();
              mbdJoint->pitch = getJointDistance(joint);
-@@ -1884,19 +3936,196 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointOfType(App::DocumentObjec
+@@ -1884,19 +3932,196 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointOfType(App::DocumentObjec
              return mbdJoint;
          }
  
@@ -6717,7 +6713,7 @@ index 28fc35f9cd..c724f0582a 100644
  
      switch (type) {
          case DistanceType::PointPoint: {
-@@ -2024,12 +4253,33 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointDistance(App::DocumentObj
+@@ -2024,12 +4249,33 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointDistance(App::DocumentObj
  
          // Point - Edge cases
          case DistanceType::PointLine: {
@@ -6751,7 +6747,7 @@ index 28fc35f9cd..c724f0582a 100644
              // For other curves we do a point in plane-of-the-curve.
              // Maybe it would be best tangent / distance to the conic?
              // For arcs and circles we could use ASMTRevSphJoint. But is it better than
-@@ -2048,7 +4298,151 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointDistance(App::DocumentObj
+@@ -2048,7 +4294,151 @@ std::shared_ptr<ASMTJoint> AssemblyObject::makeMbdJointDistance(App::DocumentObj
      }
  }
  
@@ -6904,7 +6900,7 @@ index 28fc35f9cd..c724f0582a 100644
  {
      if (!joint) {
          return {};
-@@ -2056,33 +4450,71 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2056,33 +4446,71 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
  
      JointType jointType = getJointType(joint);
  
@@ -6985,7 +6981,7 @@ index 28fc35f9cd..c724f0582a 100644
          if (jointType == JointType::Slider || jointType == JointType::Cylindrical) {
              auto* pLenMin = dynamic_cast<App::PropertyFloat*>(joint->getPropertyByName("LengthMin"));
              auto* pLenMax = dynamic_cast<App::PropertyFloat*>(joint->getPropertyByName("LengthMax"));
-@@ -2101,22 +4533,21 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2101,22 +4529,21 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
                  double maxLength = pLenMax->getValue();
  
                  if ((minLength > maxLength) && minEnabled && maxEnabled) {
@@ -7019,7 +7015,7 @@ index 28fc35f9cd..c724f0582a 100644
                      limit->settype("=>");
                      limit->setlimit(std::to_string(minLength));
                      limit->settol("1.0e-9");
-@@ -2125,9 +4556,9 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2125,9 +4552,9 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
  
                  if (maxEnabled) {
                      auto limit2 = ASMTTranslationLimit::With();
@@ -7032,7 +7028,7 @@ index 28fc35f9cd..c724f0582a 100644
                      limit2->settype("=<");
                      limit2->setlimit(std::to_string(maxLength));
                      limit2->settol("1.0e-9");
-@@ -2152,22 +4583,21 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2152,22 +4579,21 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
                  double minAngle = pRotMin->getValue();
                  double maxAngle = pRotMax->getValue();
                  if ((minAngle > maxAngle) && minEnabled && maxEnabled) {
@@ -7066,7 +7062,7 @@ index 28fc35f9cd..c724f0582a 100644
                      limit->settype("=>");
                      limit->setlimit(std::to_string(minAngle) + "*pi/180.0");
                      limit->settol("1.0e-9");
-@@ -2176,9 +4606,9 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2176,9 +4602,9 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
  
                  if (maxEnabled) {
                      auto limit2 = ASMTRotationLimit::With();
@@ -7079,7 +7075,7 @@ index 28fc35f9cd..c724f0582a 100644
                      limit2->settype("=<");
                      limit2->setlimit(std::to_string(maxAngle) + "*pi/180.0");
                      limit2->settol("1.0e-9");
-@@ -2189,10 +4619,26 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2189,10 +4615,26 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
      }
      std::vector<App::DocumentObject*> done;
  
@@ -7108,7 +7104,7 @@ index 28fc35f9cd..c724f0582a 100644
  
                  std::ostringstream out;
                  out.precision(10);
-@@ -2217,7 +4663,7 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2217,7 +4659,7 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
              continue;
          }
          App::DocumentObject* motionJoint = pJoint->getValue();
@@ -7117,7 +7113,7 @@ index 28fc35f9cd..c724f0582a 100644
              continue;
          }
  
-@@ -2242,7 +4688,8 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2242,7 +4684,8 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
                  continue;
              }
              motionJoint = pJoint->getValue();
@@ -7127,7 +7123,7 @@ index 28fc35f9cd..c724f0582a 100644
                  continue;
              }
  
-@@ -2265,7 +4712,7 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2265,7 +4708,7 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
              replaceInitialValue(formula2, joint, motionType2);
  
              auto ASMTmotion = CREATE<ASMTGeneralMotion>::With();
@@ -7136,7 +7132,7 @@ index 28fc35f9cd..c724f0582a 100644
              ASMTmotion->setMarkerI(fullMarkerNameI);
              ASMTmotion->setMarkerJ(fullMarkerNameJ);
              ASMTmotion->rIJI->atiput(2, motionType == "Angular" ? formula2 : formula);
-@@ -2277,7 +4724,7 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2277,7 +4720,7 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
  
          if (motionType == "Angular") {
              auto ASMTmotion = CREATE<ASMTRotationalMotion>::With();
@@ -7145,7 +7141,7 @@ index 28fc35f9cd..c724f0582a 100644
              ASMTmotion->setMarkerI(fullMarkerNameI);
              ASMTmotion->setMarkerJ(fullMarkerNameJ);
              ASMTmotion->setRotationZ(formula);
-@@ -2285,7 +4732,7 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2285,7 +4728,7 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
          }
          else if (motionType == "Linear") {
              auto ASMTmotion = CREATE<ASMTTranslationalMotion>::With();
@@ -7154,7 +7150,7 @@ index 28fc35f9cd..c724f0582a 100644
              ASMTmotion->setMarkerI(fullMarkerNameI);
              ASMTmotion->setMarkerJ(fullMarkerNameJ);
              ASMTmotion->setTranslationZ(formula);
-@@ -2296,14 +4743,223 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
+@@ -2296,14 +4739,223 @@ std::vector<std::shared_ptr<MbD::ASMTJoint>> AssemblyObject::makeMbdJoint(App::D
      return {mbdJoint};
  }
  
@@ -7380,7 +7376,7 @@ index 28fc35f9cd..c724f0582a 100644
      App::DocumentObject* obj = getObjFromJointRef(joint, propRefName);
  
      if (!part || !obj) {
-@@ -2312,31 +4968,23 @@ std::string AssemblyObject::handleOneSideOfJoint(
+@@ -2312,31 +4964,23 @@ std::string AssemblyObject::handleOneSideOfJoint(
          return "";
      }
  
@@ -7418,7 +7414,7 @@ index 28fc35f9cd..c724f0582a 100644
      auto mbdMarker = makeMbdMarker(markerNameCopy, plc);
      mbdPart->addMarker(mbdMarker);
  
-@@ -2346,7 +4994,8 @@ std::string AssemblyObject::handleOneSideOfJoint(
+@@ -2346,7 +4990,8 @@ std::string AssemblyObject::handleOneSideOfJoint(
  void AssemblyObject::getRackPinionMarkers(
      App::DocumentObject* joint,
      std::string& markerNameI,
@@ -7428,7 +7424,7 @@ index 28fc35f9cd..c724f0582a 100644
  )
  {
      // ASMT rack pinion joint must get the rack as I and pinion as J.
-@@ -2355,21 +5004,30 @@ void AssemblyObject::getRackPinionMarkers(
+@@ -2355,21 +5000,30 @@ void AssemblyObject::getRackPinionMarkers(
      // The user will have selected the sliding marker so we need to transform it.
      // And we need to detect which marker is the rack.
  
@@ -7468,7 +7464,7 @@ index 28fc35f9cd..c724f0582a 100644
  
      if (!part1 || !obj1) {
          Base::Console().warning("Reference1 of Joint {} is bad.\n", joint->getFullName());
-@@ -2377,12 +5035,12 @@ void AssemblyObject::getRackPinionMarkers(
+@@ -2377,12 +5031,12 @@ void AssemblyObject::getRackPinionMarkers(
      }
  
      // For the pinion nothing special needed :
@@ -7484,7 +7480,7 @@ index 28fc35f9cd..c724f0582a 100644
      if (!ref1 || !ref2) {
          return;
      }
-@@ -2416,7 +5074,9 @@ void AssemblyObject::getRackPinionMarkers(
+@@ -2416,7 +5070,9 @@ void AssemblyObject::getRackPinionMarkers(
      plc1.setRotation(adjustedRotation);
  
      // Then end of processing similar to handleOneSideOfJoint :
@@ -7495,7 +7491,7 @@ index 28fc35f9cd..c724f0582a 100644
      std::shared_ptr<ASMTPart> mbdPart = data1.part;
      if (obj1->getNameInDocument() != part1->getNameInDocument()) {
          plc1 = rack_global_plc * plc1;
-@@ -2429,17 +5089,51 @@ void AssemblyObject::getRackPinionMarkers(
+@@ -2429,17 +5085,51 @@ void AssemblyObject::getRackPinionMarkers(
          plc1 = data1.offsetPlc * plc1;
      }
  
@@ -7551,7 +7547,7 @@ index 28fc35f9cd..c724f0582a 100644
  
      // Compare the JCS in global coordinates: the slider and this joint may reference
      // different sub-objects of the same part.
-@@ -2447,64 +5141,411 @@ int AssemblyObject::slidingPartIndex(App::DocumentObject* joint)
+@@ -2447,64 +5137,411 @@ int AssemblyObject::slidingPartIndex(App::DocumentObject* joint)
      Base::Placement plc2 = getJointSideGlobalPlacement(joint, "Reference2", "Placement2");
  
      int slidingFound = 0;
@@ -7998,7 +7994,7 @@ index 28fc35f9cd..c724f0582a 100644
      auto it = objectPartMap.find(part);
      if (it != objectPartMap.end()) {
          // part has been associated with an ASMTPart before
-@@ -2513,18 +5554,34 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
+@@ -2513,18 +5550,34 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
  
      // Associate objects that belong to an active rigid cluster.
      if (auto* rep = getRigidRepresentative(part)) {
@@ -8036,7 +8032,7 @@ index 28fc35f9cd..c724f0582a 100644
          }
  
          if (const auto* members = getRigidMembers(rep)) {
-@@ -2533,8 +5590,9 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
+@@ -2533,8 +5586,9 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
                      continue;
                  }
  
@@ -8048,7 +8044,7 @@ index 28fc35f9cd..c724f0582a 100644
              }
          }
  
-@@ -2546,21 +5604,77 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
+@@ -2546,21 +5600,77 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
  
      // part has not been associated with an ASMTPart before
      std::string str = part->getFullName();
@@ -8132,7 +8128,7 @@ index 28fc35f9cd..c724f0582a 100644
                      App::DocumentObject* partToAdd = currentPart == part1 ? part2 : part1;
  
                      if (objectPartMap.find(partToAdd) != objectPartMap.end()) {
-@@ -2568,12 +5682,74 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
+@@ -2568,12 +5678,74 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
                          continue;
                      }
  
@@ -8211,7 +8207,7 @@ index 28fc35f9cd..c724f0582a 100644
                  }
              }
          };
-@@ -2583,12 +5759,12 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
+@@ -2583,12 +5755,12 @@ AssemblyObject::MbDPartData AssemblyObject::getMbDData(App::DocumentObject* part
      return data;
  }
  
@@ -8226,7 +8222,7 @@ index 28fc35f9cd..c724f0582a 100644
  }
  
  std::shared_ptr<ASMTPart> AssemblyObject::makeMbdPart(std::string& name, Base::Placement plc, double mass)
-@@ -2639,32 +5815,96 @@ std::shared_ptr<ASMTMarker> AssemblyObject::makeMbdMarker(std::string& name, Bas
+@@ -2639,32 +5811,96 @@ std::shared_ptr<ASMTMarker> AssemblyObject::makeMbdMarker(std::string& name, Bas
  
  std::vector<ObjRef> AssemblyObject::getDownstreamParts(
      App::DocumentObject* part,
@@ -8328,7 +8324,7 @@ index 28fc35f9cd..c724f0582a 100644
      if (joint) {
          setJointActivated(joint, state);
      }
-@@ -2672,6 +5912,18 @@ std::vector<ObjRef> AssemblyObject::getDownstreamParts(
+@@ -2672,6 +5908,18 @@ std::vector<ObjRef> AssemblyObject::getDownstreamParts(
      return downstreamParts;
  }
  
@@ -8347,7 +8343,7 @@ index 28fc35f9cd..c724f0582a 100644
  App::DocumentObject* AssemblyObject::getUpstreamMovingPart(
      App::DocumentObject* part,
      App::DocumentObject*& joint,
-@@ -2679,23 +5931,146 @@ App::DocumentObject* AssemblyObject::getUpstreamMovingPart(
+@@ -2679,23 +5927,146 @@ App::DocumentObject* AssemblyObject::getUpstreamMovingPart(
      std::vector<App::DocumentObject*> excludeJoints
  )
  {
@@ -8496,7 +8492,7 @@ index 28fc35f9cd..c724f0582a 100644
  double AssemblyObject::getObjMass(App::DocumentObject* obj)
  {
      if (!obj) {
-@@ -2715,22 +6090,129 @@ void AssemblyObject::setObjMasses(std::vector<std::pair<App::DocumentObject*, do
+@@ -2715,22 +6086,129 @@ void AssemblyObject::setObjMasses(std::vector<std::pair<App::DocumentObject*, do
      objMasses = objectMasses;
  }
  
@@ -8636,7 +8632,7 @@ index 28fc35f9cd..c724f0582a 100644
  }
  
  void AssemblyObject::ensureIdentityPlacements()
-@@ -2779,6 +6261,30 @@ void AssemblyObject::syncGroundedJoints()
+@@ -2779,6 +6257,30 @@ void AssemblyObject::syncGroundedJoints()
          }
      }
  
@@ -8667,7 +8663,7 @@ index 28fc35f9cd..c724f0582a 100644
      std::vector<App::DocumentObject*> allParts = getAssemblyComponents(this);
  
      for (auto part : allParts) {
-@@ -2792,13 +6298,46 @@ void AssemblyObject::syncGroundedJoints()
+@@ -2792,13 +6294,46 @@ void AssemblyObject::syncGroundedJoints()
  
          bool isReadOnly = propPlc->isReadOnly();
          auto it = groundedMap.find(part);
@@ -8717,7 +8713,7 @@ index 28fc35f9cd..c724f0582a 100644
                  std::string asmName = getNameInDocument();
                  std::string partName = part->getNameInDocument();
                  std::string code = "import FreeCAD\n"
-@@ -2807,11 +6346,14 @@ void AssemblyObject::syncGroundedJoints()
+@@ -2807,11 +6342,14 @@ void AssemblyObject::syncGroundedJoints()
                                     "    import UtilsAssembly\n"
                                     "    doc = FreeCAD.getDocument('"
                      + docName
@@ -8733,7 +8729,7 @@ index 28fc35f9cd..c724f0582a 100644
                      + partName
                      + "')\n"
                        "    jg = UtilsAssembly.getJointGroup(asm)\n"
-@@ -2829,10 +6371,18 @@ void AssemblyObject::syncGroundedJoints()
+@@ -2829,10 +6367,18 @@ void AssemblyObject::syncGroundedJoints()
              catch (...) {
              }
          }
@@ -10003,10 +9999,10 @@ index a93a1d68e5..15f4e2c9c5 100644
 +    Py_Return;
 +}
 diff --git a/src/Mod/Assembly/App/AssemblyUtils.cpp b/src/Mod/Assembly/App/AssemblyUtils.cpp
-index 3e617ba695..8e718834cb 100644
+index 1928d9b703..f1ee6eb6db 100644
 --- a/src/Mod/Assembly/App/AssemblyUtils.cpp
 +++ b/src/Mod/Assembly/App/AssemblyUtils.cpp
-@@ -21,6 +21,17 @@
+@@ -23,6 +23,17 @@
  
  #include <BRepAdaptor_Curve.hxx>
  #include <BRepAdaptor_Surface.hxx>
@@ -10024,7 +10020,7 @@ index 3e617ba695..8e718834cb 100644
  #include <TopoDS.hxx>
  #include <TopoDS_Face.hxx>
  #include <gp_Circ.hxx>
-@@ -35,6 +46,7 @@
+@@ -37,6 +48,7 @@
  #include <App/PropertyStandard.h>
  #include <App/Link.h>
  
@@ -10032,7 +10028,7 @@ index 3e617ba695..8e718834cb 100644
  #include <Base/Placement.h>
  #include <Base/Tools.h>
  #include <Base/Interpreter.h>
-@@ -159,7 +171,186 @@ double getEdgeRadius(const App::DocumentObject* obj, const std::string& elt)
+@@ -161,7 +173,186 @@ double getEdgeRadius(const App::DocumentObject* obj, const std::string& elt)
      return sf.GetType() == GeomAbs_Circle ? sf.Circle().Radius() : 0.0;
  }
  
@@ -10220,7 +10216,7 @@ index 3e617ba695..8e718834cb 100644
  {
      if (!joint) {
          return DistanceType::Other;
-@@ -178,7 +369,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -180,7 +371,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
      else if (type1 == "Edge" && type2 == "Edge") {
          if (isEdgeType(obj1, elt1, GeomAbs_Line) || isEdgeType(obj2, elt2, GeomAbs_Line)) {
              if (!isEdgeType(obj1, elt1, GeomAbs_Line)) {
@@ -10229,7 +10225,7 @@ index 3e617ba695..8e718834cb 100644
                  std::swap(elt1, elt2);
                  std::swap(obj1, obj2);
              }
-@@ -194,7 +385,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -196,7 +387,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
  
          else if (isEdgeType(obj1, elt1, GeomAbs_Circle) || isEdgeType(obj2, elt2, GeomAbs_Circle)) {
              if (!isEdgeType(obj1, elt1, GeomAbs_Circle)) {
@@ -10238,7 +10234,7 @@ index 3e617ba695..8e718834cb 100644
                  std::swap(elt1, elt2);
                  std::swap(obj1, obj2);
              }
-@@ -208,7 +399,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -210,7 +401,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
      else if (type1 == "Face" && type2 == "Face") {
          if (isFaceType(obj1, elt1, GeomAbs_Plane) || isFaceType(obj2, elt2, GeomAbs_Plane)) {
              if (!isFaceType(obj1, elt1, GeomAbs_Plane)) {
@@ -10247,7 +10243,7 @@ index 3e617ba695..8e718834cb 100644
                  std::swap(elt1, elt2);
                  std::swap(obj1, obj2);
              }
-@@ -232,7 +423,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -234,7 +425,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
  
          else if (isFaceType(obj1, elt1, GeomAbs_Cylinder) || isFaceType(obj2, elt2, GeomAbs_Cylinder)) {
              if (!isFaceType(obj1, elt1, GeomAbs_Cylinder)) {
@@ -10256,7 +10252,7 @@ index 3e617ba695..8e718834cb 100644
                  std::swap(elt1, elt2);
                  std::swap(obj1, obj2);
              }
-@@ -253,7 +444,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -255,7 +446,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
  
          else if (isFaceType(obj1, elt1, GeomAbs_Cone) || isFaceType(obj2, elt2, GeomAbs_Cone)) {
              if (!isFaceType(obj1, elt1, GeomAbs_Cone)) {
@@ -10265,7 +10261,7 @@ index 3e617ba695..8e718834cb 100644
                  std::swap(elt1, elt2);
                  std::swap(obj1, obj2);
              }
-@@ -271,7 +462,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -273,7 +464,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
  
          else if (isFaceType(obj1, elt1, GeomAbs_Torus) || isFaceType(obj2, elt2, GeomAbs_Torus)) {
              if (!isFaceType(obj1, elt1, GeomAbs_Torus)) {
@@ -10274,7 +10270,7 @@ index 3e617ba695..8e718834cb 100644
                  std::swap(elt1, elt2);
                  std::swap(obj1, obj2);
              }
-@@ -286,7 +477,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -288,7 +479,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
  
          else if (isFaceType(obj1, elt1, GeomAbs_Sphere) || isFaceType(obj2, elt2, GeomAbs_Sphere)) {
              if (!isFaceType(obj1, elt1, GeomAbs_Sphere)) {
@@ -10283,7 +10279,7 @@ index 3e617ba695..8e718834cb 100644
                  std::swap(elt1, elt2);
                  std::swap(obj1, obj2);
              }
-@@ -298,7 +489,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -300,7 +491,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
      }
      else if ((type1 == "Vertex" && type2 == "Face") || (type1 == "Face" && type2 == "Vertex")) {
          if (type1 == "Vertex") {  // Make sure face is the first.
@@ -10292,7 +10288,7 @@ index 3e617ba695..8e718834cb 100644
              std::swap(elt1, elt2);
              std::swap(obj1, obj2);
          }
-@@ -320,7 +511,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -322,7 +513,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
      }
      else if ((type1 == "Edge" && type2 == "Face") || (type1 == "Face" && type2 == "Edge")) {
          if (type1 == "Edge") {  // Make sure face is the first.
@@ -10301,7 +10297,7 @@ index 3e617ba695..8e718834cb 100644
              std::swap(elt1, elt2);
              std::swap(obj1, obj2);
          }
-@@ -362,7 +553,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -364,7 +555,7 @@ DistanceType getDistanceType(App::DocumentObject* joint)
      }
      else if ((type1 == "Vertex" && type2 == "Edge") || (type1 == "Edge" && type2 == "Vertex")) {
          if (type1 == "Vertex") {  // Make sure edge is the first.
@@ -10310,7 +10306,7 @@ index 3e617ba695..8e718834cb 100644
              std::swap(elt1, elt2);
              std::swap(obj1, obj2);
          }
-@@ -379,6 +570,16 @@ DistanceType getDistanceType(App::DocumentObject* joint)
+@@ -381,6 +572,16 @@ DistanceType getDistanceType(App::DocumentObject* joint)
      return DistanceType::Other;
  }
  
@@ -10327,7 +10323,7 @@ index 3e617ba695..8e718834cb 100644
  JointGroup* getJointGroup(const App::Part* part)
  {
      if (!part) {
-@@ -646,6 +847,18 @@ App::DocumentObject* getObjFromRef(const App::PropertyXLinkSub* prop)
+@@ -648,6 +849,18 @@ App::DocumentObject* getObjFromRef(const App::PropertyXLinkSub* prop)
      return getObjFromRef(obj, subs[0]);
  }
  
@@ -10346,7 +10342,7 @@ index 3e617ba695..8e718834cb 100644
  App::DocumentObject* getObjFromJointRef(const App::DocumentObject* joint, const char* pName)
  {
      if (!joint) {
-@@ -668,10 +881,163 @@ App::DocumentObject* getLinkedObjFromRef(const App::DocumentObject* joint, const
+@@ -670,10 +883,163 @@ App::DocumentObject* getLinkedObjFromRef(const App::DocumentObject* joint, const
      return nullptr;
  }
  
@@ -10511,7 +10507,7 @@ index 3e617ba695..8e718834cb 100644
  )
  {
      if (!obj) {
-@@ -685,14 +1051,98 @@ App::DocumentObject* getMovingPartFromSel(
+@@ -687,14 +1053,98 @@ App::DocumentObject* getMovingPartFromSel(
  
      bool assemblyPassed = false;
  
@@ -10610,7 +10606,7 @@ index 3e617ba695..8e718834cb 100644
          }
  
          if (obj == assemblyObject) {
-@@ -716,12 +1166,98 @@ App::DocumentObject* getMovingPartFromSel(
+@@ -718,12 +1168,98 @@ App::DocumentObject* getMovingPartFromSel(
          if (obj->isDerivedFrom<Assembly::AssemblyLink>()) {
              const auto* pRigid = obj->getPropertyByName<App::PropertyBool>("Rigid");
              if (pRigid && !pRigid->getValue()) {
@@ -10710,7 +10706,7 @@ index 3e617ba695..8e718834cb 100644
      return nullptr;
  }
  
-@@ -744,6 +1280,156 @@ App::DocumentObject* getMovingPartFromRef(App::DocumentObject* joint, const char
+@@ -746,6 +1282,156 @@ App::DocumentObject* getMovingPartFromRef(App::DocumentObject* joint, const char
      return getMovingPartFromRef(prop);
  }
  
@@ -10867,7 +10863,7 @@ index 3e617ba695..8e718834cb 100644
  void syncPlacements(App::DocumentObject* src, App::DocumentObject* to)
  {
      auto* plcPropSource = dynamic_cast<App::PropertyPlacement*>(src->getPropertyByName("Placement"));
-@@ -840,12 +1526,20 @@ double getJointCurrentValue(App::DocumentObject* joint, bool isAngle)
+@@ -845,12 +1531,20 @@ double getJointCurrentValue(App::DocumentObject* joint, bool isAngle)
      if (!ref1 || !ref2) {
          return 0.0;
      }
@@ -11311,7 +11307,7 @@ index 3803a1e412..447abf165b 100644
 +    Gui.addCommand("Assembly_CreateJointTangent", CommandCreateJointTangent())
      Gui.addCommand("Assembly_CreateJointRigidGroup", CommandCreateJointRigidGroup())
 diff --git a/src/Mod/Assembly/CommandCreateSimulation.py b/src/Mod/Assembly/CommandCreateSimulation.py
-index 8952cbc4c2..b4644f843e 100644
+index 54bb5b0d2a..0f021c5d5e 100644
 --- a/src/Mod/Assembly/CommandCreateSimulation.py
 +++ b/src/Mod/Assembly/CommandCreateSimulation.py
 @@ -420,13 +420,18 @@ class ViewProviderMotion:
@@ -12965,7 +12961,7 @@ index 19ca0b502c..9e0c946f97 100644
                  self.title = translate("Assembly", "Constraints")
  
 diff --git a/src/Mod/Assembly/JointObject.py b/src/Mod/Assembly/JointObject.py
-index 75e694172b..4f578b4da3 100644
+index 8a4a7df268..0da618b392 100644
 --- a/src/Mod/Assembly/JointObject.py
 +++ b/src/Mod/Assembly/JointObject.py
 @@ -58,6 +58,7 @@ TranslatedJointTypes = [
@@ -13120,7 +13116,7 @@ index 75e694172b..4f578b4da3 100644
          # Get the immediate parent object
          parents = getattr(current, "InList", [])
          current = parents[0] if parents else None
-@@ -758,6 +861,12 @@ class Joint:
+@@ -764,6 +867,12 @@ class Joint:
      def setJointType(self, joint, newType):
          oldType = joint.JointType
          if newType != oldType:
@@ -13133,7 +13129,7 @@ index 75e694172b..4f578b4da3 100644
              joint.JointType = newType
  
      def onChanged(self, joint, prop):
-@@ -798,7 +907,8 @@ class Joint:
+@@ -804,7 +913,8 @@ class Joint:
              presolved = joint.JointType in JointUsingPreSolve and self.preSolve(joint, False)
  
              assembly = self.getAssembly(joint)
@@ -13143,7 +13139,7 @@ index 75e694172b..4f578b4da3 100644
              if isAssembly and not presolved:
                  solveIfAllowed(assembly)
              else:
-@@ -837,7 +947,8 @@ class Joint:
+@@ -843,7 +953,8 @@ class Joint:
      def setJointConnectors(self, joint, refs):
          # current selection is a vector of strings like "Assembly.Assembly1.Assembly2.Body.Pad.Edge16" including both what selection return as obj_name and obj_sub
          assembly = self.getAssembly(joint)
@@ -13153,7 +13149,7 @@ index 75e694172b..4f578b4da3 100644
  
          if len(refs) >= 1:
              joint.Reference1 = refs[0]
-@@ -855,6 +966,8 @@ class Joint:
+@@ -861,6 +972,8 @@ class Joint:
                  self.preSolve(joint)
              elif joint.JointType in JointParallelForbidden:
                  self.preventParallel(joint)
@@ -13162,7 +13158,7 @@ index 75e694172b..4f578b4da3 100644
  
              if isAssembly:
                  solveIfAllowed(assembly, True)
-@@ -880,7 +993,21 @@ class Joint:
+@@ -886,7 +999,21 @@ class Joint:
      def redrawJointPlacements(self, joint):
          if joint.ViewObject:
              proxy = joint.ViewObject.Proxy
@@ -13185,7 +13181,7 @@ index 75e694172b..4f578b4da3 100644
                  proxy.redrawJointPlacements(joint)
  
      """
-@@ -908,6 +1035,54 @@ class Joint:
+@@ -914,6 +1041,54 @@ class Joint:
      def flipOnePart(self, joint):
          self.matchJCS(joint, False, True)
  
@@ -13240,7 +13236,7 @@ index 75e694172b..4f578b4da3 100644
      def preSolve(self, joint, savePlc=True):
          # The goal of this is to put the part in the correct position to avoid wrong placement by the solve.
  
-@@ -927,7 +1102,8 @@ class Joint:
+@@ -933,7 +1108,8 @@ class Joint:
          if not part1 or not part2:
              return False
  
@@ -13250,7 +13246,7 @@ index 75e694172b..4f578b4da3 100644
          if isAssembly:
              joint.Suppressed = True
              part1Connected = assembly.isPartConnected(part1)
-@@ -972,13 +1148,74 @@ class Joint:
+@@ -978,13 +1154,74 @@ class Joint:
          if not sameDir:
              moving_part_global_jcs = UtilsAssembly.flipPlacement(moving_part_global_jcs)
  
@@ -13326,7 +13322,7 @@ index 75e694172b..4f578b4da3 100644
      def undoPreSolve(self, joint):
          if hasattr(self, "partsMovedByPresolved") and self.partsMovedByPresolved:
              for part, plc in self.partsMovedByPresolved.items():
-@@ -987,7 +1224,12 @@ class Joint:
+@@ -993,7 +1230,12 @@ class Joint:
              self.partsMovedByPresolved = {}
  
              if joint.ViewObject:
@@ -13340,7 +13336,7 @@ index 75e694172b..4f578b4da3 100644
  
      def preventParallel(self, joint):
          # Angle and perpendicular joints in the solver cannot handle the situation where both JCS are Parallel
-@@ -1000,7 +1242,8 @@ class Joint:
+@@ -1006,7 +1248,8 @@ class Joint:
          part1 = UtilsAssembly.getMovingPart(joint.Reference1)
          part2 = UtilsAssembly.getMovingPart(joint.Reference2)
  
@@ -13350,7 +13346,7 @@ index 75e694172b..4f578b4da3 100644
          if isAssembly:
              part1ConnectedByJoint = assembly.isJointConnectingPartToGround(joint, "Reference1")
              part2ConnectedByJoint = assembly.isJointConnectingPartToGround(joint, "Reference2")
-@@ -1039,7 +1282,17 @@ class Joint:
+@@ -1045,7 +1288,17 @@ class Joint:
          # See https://github.com/FreeCAD/FreeCAD/issues/29355 for instance.
          # This function swap the references if possible to avoid those issues.
          assembly = self.getAssembly(joint)
@@ -13369,7 +13365,7 @@ index 75e694172b..4f578b4da3 100644
              return
  
          part1 = UtilsAssembly.getMovingPart(joint.Reference1)
-@@ -1211,6 +1464,8 @@ class ViewProviderJoint:
+@@ -1217,6 +1470,8 @@ class ViewProviderJoint:
              return ":/icons/Assembly_CreateJointGears.svg"
          elif self.app_obj.JointType == "Belt":
              return ":/icons/Assembly_CreateJointPulleys.svg"
@@ -13378,7 +13374,7 @@ index 75e694172b..4f578b4da3 100644
  
          return ":/icons/Assembly_CreateJoint.svg"
  
-@@ -1712,7 +1967,15 @@ class MakeJointSelGate:
+@@ -1718,7 +1973,15 @@ class MakeJointSelGate:
                  if parent.isDerivedFrom("App::LocalCoordinateSystem"):
                      datum = parent
  
@@ -13395,7 +13391,7 @@ index 75e694172b..4f578b4da3 100644
                  # accept only datum that are not attached
                  return datum.MapMode == "Deactivated"
  
-@@ -1776,6 +2039,25 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -1782,6 +2045,25 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
              self.jForm.jointType.hide()
              self.jForm.isolateType.hide()
  
@@ -13421,7 +13417,7 @@ index 75e694172b..4f578b4da3 100644
          self.jForm.jointType.addItems(TranslatedJointTypes)
  
          self.jForm.jointType.setCurrentIndex(jointTypeIndex)
-@@ -1807,11 +2089,18 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -1813,11 +2095,18 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
              self.createJointObject()
              self.visibilityBackup = False
  
@@ -13445,7 +13441,7 @@ index 75e694172b..4f578b4da3 100644
          bind = Gui.ExpressionBinding(self.jForm.angleSpinbox).bind(self.joint, "Angle")
          bind = Gui.ExpressionBinding(self.jForm.distanceSpinbox).bind(self.joint, "Distance")
          bind = Gui.ExpressionBinding(self.jForm.distanceSpinbox2).bind(self.joint, "Distance2")
-@@ -1835,10 +2124,12 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -1841,10 +2130,12 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
          self.jForm.limitCheckbox3.stateChanged.connect(self.adaptUi)
          self.jForm.limitCheckbox4.stateChanged.connect(self.adaptUi)
  
@@ -13462,7 +13458,7 @@ index 75e694172b..4f578b4da3 100644
          bind = Gui.ExpressionBinding(self.jForm.limitLenMinSpinbox).bind(self.joint, "LengthMin")
          bind = Gui.ExpressionBinding(self.jForm.limitLenMaxSpinbox).bind(self.joint, "LengthMax")
          bind = Gui.ExpressionBinding(self.jForm.limitRotMinSpinbox).bind(self.joint, "AngleMin")
-@@ -1888,13 +2179,65 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -1894,13 +2185,65 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
  
          self.assembly.recompute(True)
  
@@ -13528,7 +13524,7 @@ index 75e694172b..4f578b4da3 100644
          return True
  
      def autoClosedOnTransactionChange(self):
-@@ -1917,6 +2260,25 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -1923,6 +2266,25 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
              self.assembly.ViewObject.MoveOnlyPreselected = False
              self.assembly.ViewObject.MoveInCommand = True
  
@@ -13554,7 +13550,7 @@ index 75e694172b..4f578b4da3 100644
          Gui.Selection.removeSelectionGate()
          Gui.Selection.removeObserver(self)
          Gui.Selection.setSelectionStyle(Gui.Selection.SelectionStyle.NormalSelection)
-@@ -2034,6 +2396,9 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2040,6 +2402,9 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
              self.joint.AngleMax = self.jForm.limitRotMaxSpinbox.property("rawValue")
  
      def onReverseClicked(self):
@@ -13564,7 +13560,7 @@ index 75e694172b..4f578b4da3 100644
          self.joint.Proxy.flipOnePart(self.joint)
  
      def onRotate90Clicked(self):
-@@ -2064,7 +2429,7 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2070,7 +2435,7 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
          self.jForm.distanceLabel.setVisible(needDistance)
          self.jForm.distanceSpinbox.setVisible(needDistance)
          if needDistance:
@@ -13573,7 +13569,7 @@ index 75e694172b..4f578b4da3 100644
                  self.jForm.distanceLabel.setText(translate("Assembly", "Distance"))
              elif jType == "Gears" or jType == "Belt":
                  self.jForm.distanceLabel.setText(translate("Assembly", "Radius 1"))
-@@ -2106,8 +2471,9 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2112,8 +2477,9 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
  
          self.jForm.PushButtonReverse.setVisible(jType in JointUsingReverse)
          self.jForm.PushButtonRotate90.setVisible(jType in JointUsingReverse)
@@ -13584,7 +13580,7 @@ index 75e694172b..4f578b4da3 100644
          needAngleLimits = jType in JointUsingLimitAngle
          needLimits = needLengthLimits or needAngleLimits
          self.jForm.groupBox_limits.setVisible(needLimits)
-@@ -2152,9 +2518,22 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2158,9 +2524,22 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
  
          self.blockOffsetRotation = True
          self.jForm.offsetSpinbox.setProperty("rawValue", pos.z)
@@ -13610,7 +13606,7 @@ index 75e694172b..4f578b4da3 100644
          self.blockOffsetRotation = False
  
      def advancedOffsetToggled(self, on):
-@@ -2244,10 +2623,49 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2250,10 +2629,49 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
          self.joint.Proxy.setJointConnectors(self.joint, self.refs)
  
          self.updateIsolation()
@@ -13660,7 +13656,7 @@ index 75e694172b..4f578b4da3 100644
          for ref in self.refs:
  
              sname = UtilsAssembly.getObject(ref).Label
-@@ -2256,13 +2674,40 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2262,13 +2680,40 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
              if element_name != "":
                  sname = sname + "." + element_name
              simplified_names.append(sname)
@@ -13703,7 +13699,7 @@ index 75e694172b..4f578b4da3 100644
              if (
                  not self.jForm.limitCheckbox1.isChecked()
                  and self.jForm.limitLenMinSpinbox.property("expression") == ""
-@@ -2424,6 +2869,10 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2430,6 +2875,10 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
                  # Can't join a solid to itself. So the user need to select 2 different parts.
                  acceptable = False
  
@@ -13714,7 +13710,7 @@ index 75e694172b..4f578b4da3 100644
          if not acceptable:
              self.addition_rejected = True
              Gui.Selection.removeSelection(doc_name, obj_name, sub_name)
-@@ -2443,6 +2892,37 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2449,6 +2898,37 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
          # We hide the preview JCS if we just added to the selection
          self.joint.ViewObject.Proxy.showPreviewJCS(False)
  
@@ -13752,7 +13748,7 @@ index 75e694172b..4f578b4da3 100644
      def removeSelection(self, doc_name, obj_name, sub_name, mousePos=None):
          if self.addition_rejected:
              self.addition_rejected = False
-@@ -2481,5 +2961,19 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
+@@ -2487,5 +2967,19 @@ class TaskAssemblyCreateJoint(QtCore.QObject):
          self.presel_ref = [comp, [new_sub]]
  
      def clearSelection(self, doc_name):

@@ -856,20 +856,16 @@ void AssemblyObject::updateSolveStatus()
                 return;
             }
 
-            std::string spec = con->constraintSpec();
-            // A constraint is redundant if its spec starts with "Redundant"
-            if (spec.rfind("Redundant", 0) == 0) {
+            // Equations the solver removed do not restrict the assembly's motion.
+            if (con->isRedundant()) {
                 isJointRedundant = true;
                 Base::Console().log(
                     "FCPROJECT-DEBUG updateSolveStatus: redundant constraint '{}' in solver joint '{}'\n",
-                    spec,
+                    con->constraintSpec(),
                     jm->name
                 );
             }
-            // Base::Console().warning("    - {}\n", spec);
-            // FCPROJECT-PATCH (2026-10-14, Regel C7): herausgenommene Bedingungen sind von den
-            // uebrigen abhaengig und nehmen keinen Freiheitsgrad weg.
-            if (!con->isRedundant()) {
+            else {
                 --lastDoF;
             }
         });

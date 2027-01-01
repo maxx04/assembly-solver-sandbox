@@ -230,7 +230,7 @@ class ViewProviderSimulation:
 
     def getDisplayModes(self, vpDoc):
         """Return a list of display modes."""
-        return ["Wireframe"]
+        return [QT_TRANSLATE_NOOP("DisplayModes", "Wireframe")]
 
     def getDefaultDisplayMode(self):
         """Return the name of the default display mode. It must be defined in getDisplayModes."""
@@ -971,7 +971,7 @@ class TaskAssemblyCreateSimulation(QtCore.QObject):
 
     def onFrameChanged(self, val):
         self.assembly.updateForFrame(val)
-        self.form.FrameLabel.setText(translate("Assembly", "Frame" + " " + str(val)))
+        self.form.FrameLabel.setText(translate("Assembly", "Frame {0}").format(val))
         time = float(val * self.simFeaturePy.cTimeStepOutput)
         self.form.FrameTimeLabel.setText(f"{time:.2f} s")
 
